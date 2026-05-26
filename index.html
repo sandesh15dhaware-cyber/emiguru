@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#FFB800">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EmiGuru">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="96x96" href="icon-96.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+<link rel="apple-touch-icon" sizes="144x144" href="icon-144.png">
+<link rel="apple-touch-icon" sizes="128x128" href="icon-128.png">
+<title>EmiGuru – Smart Loan Planner</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script>
+// Fallback: if CDN blocked, load from alternative
+if(!window.jspdf){
+  var s=document.createElement('script');
+  s.src='https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js';
+  document.head.appendChild(s);
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ THEME TOKENS ═══ */
+:root {
+  --gold: #FFB800;
+  --orange: #FF6B2C;
+  --green: #00C48C;
+  --red: #FF4757;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-theme="dark"] {
+  --bg: #0F1118;
+  --bg2: #161922;
+  --card: #1C2030;
+  --card-hover: #232840;
+  --border: #2A2F42;
+  --text: #F0F2F8;
+  --text2: #8A90A8;
+  --text3: #555B72;
+  --input-bg: #131620;
+  --shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+[data-theme="light"] {
+  --bg: #F4F5F9;
+  --bg2: #FFFFFF;
+  --card: #FFFFFF;
+  --card-hover: #F8F9FC;
+  --border: #E2E5EE;
+  --text: #1A1D28;
+  --text2: #6B7190;
+  --text3: #A0A5BC;
+  --input-bg: #F4F5F9;
+  --shadow: 0 2px 20px rgba(0,0,0,0.06);
+}
+
+/* ═══ RESET ═══ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;max-width:520px;margin:0 auto;
+  transition:background .3s var(--ease),color .3s var(--ease);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ═══ HEADER ═══ */
+.header{
+  position:sticky;top:0;z-index:100;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:14px 20px;display:flex;align-items:center;justify-content:space-between;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.logo{font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;letter-spacing:-1px;display:flex;align-items:center;gap:2px}
+.logo em{font-style:normal;color:var(--gold)}
+.logo-dot{width:6px;height:6px;background:var(--orange);border-radius:50%;margin-left:1px;margin-bottom:12px}
+.header-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;border:1.5px solid var(--border);
+  background:var(--card);cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s var(--ease);color:var(--text2);
+}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ═══ LANGUAGE BAR ═══ */
+.lang-bar{
+  display:flex;gap:6px;padding:10px 20px;overflow-x:auto;white-space:nowrap;
+  background:var(--bg2);border-bottom:1px solid var(--border);scrollbar-width:none;
+}
+.lang-bar::-webkit-scrollbar{display:none}
+.lang-pill{
+  flex-shrink:0;padding:5px 12px;border-radius:20px;
+  background:transparent;border:1.5px solid var(--border);
+  font-size:12px;font-weight:500;cursor:pointer;
+  transition:all .2s var(--ease);color:var(--text2);
+  font-family:'DM Sans',sans-serif;
+}
+.lang-pill.active{background:rgba(255,184,0,0.12);border-color:var(--gold);color:var(--gold);font-weight:700}
+
+/* ═══ SCREENS ═══ */
+.screen{display:none;padding:20px;padding-bottom:40px}
+.screen.active{display:block;animation:pageIn .4s var(--ease) both}
+.screen.exit{animation:pageOut .25s var(--ease) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pageOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-10px)}}
+
+/* ═══ STAGGERED CARD ENTRANCE ═══ */
+.calc-card{opacity:0;animation:cardPop .4s var(--ease) both}
+.calc-card:nth-child(1){animation-delay:.05s}
+.calc-card:nth-child(2){animation-delay:.1s}
+.calc-card:nth-child(3){animation-delay:.15s}
+.calc-card:nth-child(4){animation-delay:.2s}
+.calc-card:nth-child(5){animation-delay:.25s}
+.calc-card:nth-child(6){animation-delay:.3s}
+.calc-card:nth-child(7){animation-delay:.35s}
+.calc-card:nth-child(8){animation-delay:.4s}
+.calc-card:nth-child(9){animation-delay:.45s}
+@keyframes cardPop{from{opacity:0;transform:scale(0.92) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+/* ═══ RESULT ANIMATION ═══ */
+.result{animation:resultSlide .5s var(--ease) both}
+@keyframes resultSlide{from{opacity:0;transform:translateY(16px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* ═══ BUTTON RIPPLE ═══ */
+.btn{position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0.15);transform:scale(0);border-radius:50%;opacity:0;transition:none}
+.btn:active::after{transform:scale(3);opacity:0;transition:transform .5s,opacity .4s}
+
+/* ═══ ONBOARDING OVERLAY ═══ */
+.onboard-overlay{
+  position:fixed;inset:0;z-index:10000;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 24px;text-align:center;
+}
+.onboard-overlay.hidden{display:none}
+.ob-icon{font-size:64px;margin-bottom:8px;animation:obBounce 1s var(--ease) infinite alternate}
+@keyframes obBounce{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.ob-title{font-family:'Outfit',sans-serif;font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:4px}
+.ob-title em{font-style:normal;background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ob-sub{font-size:14px;color:var(--text2);margin-bottom:28px;line-height:1.5;max-width:320px}
+.ob-input{
+  width:100%;max-width:300px;padding:14px 18px;text-align:center;
+  background:var(--input-bg);border:2px solid var(--border);
+  border-radius:var(--radius);color:var(--text);
+  font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;
+  outline:none;transition:border-color .3s var(--ease);
+  margin-bottom:16px;
+}
+.ob-input:focus{border-color:var(--gold)}
+.ob-input::placeholder{color:var(--text3);font-weight:400}
+.ob-btn{
+  width:100%;max-width:300px;padding:14px;
+  background:linear-gradient(135deg,var(--gold),var(--orange));
+  border:none;border-radius:var(--radius);
+  color:#fff;font-family:'Outfit',sans-serif;
+  font-size:16px;font-weight:700;cursor:pointer;
+  box-shadow:0 6px 20px rgba(255,184,0,0.3);
+  transition:all .2s var(--ease);
+}
+.ob-btn:hover{transform:translateY(-2px)}
+.ob-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.ob-skip{margin-top:12px;font-size:12px;color:var(--text3);cursor:pointer;border:none;background:none}
+.ob-skip:hover{color:var(--text2)}
+
+/* Onboarding language grid */
+.ob-lang-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  max-width:340px;width:100%;margin-bottom:20px;
+}
+.ob-lang{
+  padding:10px 6px;border-radius:var(--radius-sm);
+  background:var(--card);border:1.5px solid var(--border);
+  color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:13px;font-weight:500;cursor:pointer;
+  transition:all .2s var(--ease);
+}
+.ob-lang.on{background:rgba(255,184,0,0.12);border-color:var(--gold);color:var(--gold);font-weight:700}
+.ob-lang:hover{border-color:var(--gold)}
+.ob-step{display:flex;flex-direction:column;align-items:center;width:100%}
+
+/* Language modal (header button opens this) */
+.lang-modal-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;
+}
+.lang-modal-grid button{
+  padding:10px 6px;border-radius:var(--radius-sm);
+  background:var(--input-bg);border:1.5px solid var(--border);
+  color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:13px;font-weight:500;cursor:pointer;
+  transition:all .2s var(--ease);
+}
+.lang-modal-grid button.on{background:rgba(255,184,0,0.12);border-color:var(--gold);color:var(--gold);font-weight:700}
+
+/* ═══ SHARE CARD ═══ */
+.share-card{
+  margin-top:14px;padding:14px 16px;border-radius:var(--radius);
+  background:linear-gradient(135deg,rgba(255,184,0,0.08),rgba(255,107,44,0.06));
+  border:1.5px solid rgba(255,184,0,0.18);
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;transition:all .25s var(--ease);
+}
+.share-card:hover{border-color:rgba(255,184,0,0.35);transform:translateY(-1px)}
+.share-card:active{transform:translateY(0)}
+.share-left{display:flex;align-items:center;gap:12px}
+.share-icon-wrap{
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--gold),var(--orange));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(255,184,0,0.25);
+}
+.share-title{font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;letter-spacing:-0.3px}
+.share-desc{font-size:11.5px;color:var(--text2);margin-top:1px}
+.share-arrow{font-size:18px;color:var(--gold);transition:transform .2s}
+.share-card:hover .share-arrow{transform:translateX(3px)}
+
+/* ═══ GREETING ═══ */
+.greeting{font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;color:var(--text2);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.greeting .wave{display:inline-block;animation:wave .6s ease-in-out 2}
+@keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(20deg)}50%{transform:rotate(-10deg)}75%{transform:rotate(15deg)}}
+
+/* ═══ BACK BUTTON ═══ */
+.back-row{
+  display:flex;align-items:center;gap:10px;margin-bottom:18px;cursor:pointer;
+  color:var(--text2);font-size:14px;font-weight:500;
+  transition:color .2s;
+}
+.back-row:hover{color:var(--gold)}
+.back-row svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ═══ HOME GRID ═══ */
+.home-title{font-family:'Outfit',sans-serif;font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1.15;margin-bottom:4px}
+.home-title em{font-style:normal;background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.home-sub{font-size:14px;color:var(--text2);margin-bottom:24px;line-height:1.5}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.calc-card{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:18px 16px;cursor:pointer;
+  transition:all .25s var(--ease);position:relative;overflow:hidden;
+}
+.calc-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:var(--shadow)}
+.calc-card:active{transform:translateY(0)}
+.cc-icon{font-size:28px;margin-bottom:12px;display:block}
+.cc-name{font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;letter-spacing:-0.3px;margin-bottom:3px}
+.cc-desc{font-size:11.5px;color:var(--text2);line-height:1.4}
+.calc-card::after{
+  content:'→';position:absolute;top:16px;right:16px;
+  font-size:16px;color:var(--text3);transition:color .2s,transform .2s;
+}
+.calc-card:hover::after{color:var(--gold);transform:translateX(3px)}
+
+/* ═══ TIPS ═══ */
+.tip-strip{
+  margin-top:20px;padding:14px 16px;border-radius:var(--radius);
+  background:rgba(255,184,0,0.06);border:1px solid rgba(255,184,0,0.15);
+  font-size:13px;color:var(--text2);line-height:1.55;
+  display:flex;align-items:flex-start;gap:10px;position:relative;
+  min-height:68px;
+}
+.tip-strip strong{color:var(--gold)}
+.tip-dots{position:absolute;right:12px;bottom:10px;display:flex;gap:4px}
+.tip-d{width:5px;height:5px;border-radius:50%;background:var(--text3);cursor:pointer;transition:all .2s}
+.tip-d.on{background:var(--gold);width:14px;border-radius:3px}
+
+/* ═══ SECTION TITLES ═══ */
+.s-title{font-family:'Outfit',sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.5px}
+.s-sub{font-size:13px;color:var(--text2);margin-bottom:20px}
+
+/* ═══ CARD ═══ */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px;margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.card-title{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:16px}
+
+/* ═══ INPUTS (Number Only) ═══ */
+.field{margin-bottom:14px}
+.field-label{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.field-label .val{color:var(--gold);font-weight:600;font-family:'Outfit',sans-serif;font-size:14px}
+.field input[type="number"],.field select{
+  width:100%;padding:12px 14px;
+  background:var(--input-bg);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;
+  outline:none;transition:border-color .2s var(--ease);
+  -webkit-appearance:none;appearance:none;
+}
+.field input:focus,.field select:focus{border-color:var(--gold)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-hint{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* ═══ LOAN TYPE TABS ═══ */
+.type-row{display:flex;gap:8px;margin-bottom:16px}
+.type-pill{
+  flex:1;padding:10px 8px;border-radius:var(--radius-sm);
+  background:var(--input-bg);border:1.5px solid var(--border);
+  color:var(--text2);font-family:'DM Sans',sans-serif;
+  font-size:13px;font-weight:500;cursor:pointer;text-align:center;
+  transition:all .2s var(--ease);
+}
+.type-pill.on{background:rgba(255,184,0,0.1);border-color:var(--gold);color:var(--gold);font-weight:600}
+
+/* ═══ BUTTON ═══ */
+.btn{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,var(--gold),var(--orange));
+  border:none;border-radius:var(--radius-sm);
+  color:#fff;font-family:'Outfit',sans-serif;
+  font-size:15px;font-weight:600;letter-spacing:0.2px;
+  cursor:pointer;transition:all .2s var(--ease);
+  box-shadow:0 4px 16px rgba(255,184,0,0.25);
+}
+.btn:hover{opacity:.92;transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-ghost{
+  background:transparent;border:1.5px solid var(--gold);
+  color:var(--gold);box-shadow:none;
+}
+
+/* ═══ RESULT BOX ═══ */
+.result{
+  background:linear-gradient(135deg,#FFB800 0%,#FF6B2C 100%);
+  border-radius:var(--radius);padding:20px;margin:16px 0;
+}
+.result .r-label{font-size:12px;color:rgba(255,255,255,0.7);margin-bottom:2px}
+.result .r-big{font-family:'Outfit',sans-serif;font-size:34px;font-weight:800;color:#fff;letter-spacing:-1.5px}
+.result .r-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.result .r-item{background:rgba(255,255,255,0.14);border-radius:10px;padding:10px 12px;backdrop-filter:blur(8px)}
+.result .r-val{font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;color:#fff;letter-spacing:-0.3px}
+.result .r-lbl{font-size:10.5px;color:rgba(255,255,255,0.7);margin-top:1px}
+
+/* ═══ PIE CHART ═══ */
+.chart-row{display:flex;align-items:center;gap:16px;margin-top:14px}
+.legend{flex:1}
+.legend-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.legend-k{font-size:12px;color:var(--text2)}
+.legend-v{font-size:13px;font-weight:600;margin-left:auto}
+
+/* ═══ TABLE ═══ */
+.tbl-wrap{overflow:auto;max-height:340px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--bg);color:var(--text2);padding:10px 8px;text-align:right;font-weight:600;font-size:11px;letter-spacing:.3px;position:sticky;top:0;z-index:2}
+th:first-child{text-align:left}
+td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--border)}
+td:first-child{text-align:left;color:var(--text2)}
+tr:hover td{background:var(--card-hover)}
+
+/* ═══ COMPARE ═══ */
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px}
+.cmp-card.win{border-color:var(--gold)}
+.cmp-head{font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.badge{font-size:9px;padding:2px 7px;border-radius:20px;background:var(--gold);color:#fff;font-weight:700}
+.cmp-val{font-family:'Outfit',sans-serif;font-size:18px;font-weight:700;letter-spacing:-0.5px}
+.cmp-lbl{font-size:11px;color:var(--text2);margin-top:1px}
+.cmp-row{margin-bottom:10px}
+.divider{height:1px;background:var(--border);margin:10px 0}
+
+/* ═══ METER ═══ */
+.meter{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin:10px 0}
+.meter-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--green),var(--gold),var(--red));transition:width .5s var(--ease)}
+.meter-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text3)}
+
+/* ═══ SAVINGS PILL ═══ */
+.save-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(0,196,140,0.1);color:var(--green);
+  border:1px solid rgba(0,196,140,0.2);border-radius:20px;
+  padding:6px 14px;font-size:13px;font-weight:600;margin:8px 0;
+}
+
+/* ═══ SHARE CARD (offscreen) ═══ */
+#share-card{
+  position:fixed;left:-9999px;top:-9999px;width:400px;
+  background:#0F1118;border-radius:18px;padding:26px 22px 22px;
+  font-family:'Outfit',sans-serif;color:#F0F2F8;border:1.5px solid #2A2F42;
+}
+.sc-logo{font-size:18px;font-weight:800;color:var(--gold);letter-spacing:-0.5px;margin-bottom:2px}
+.sc-tag{font-size:11px;color:#555B72;margin-bottom:18px;font-family:'DM Sans',sans-serif}
+.sc-bar{height:3px;background:linear-gradient(90deg,#FFB800,#FF6B2C);border-radius:2px;margin-bottom:18px}
+.sc-label{font-size:11px;color:#555B72;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;font-family:'DM Sans',sans-serif}
+.sc-main{font-size:36px;font-weight:800;color:#FFB800;letter-spacing:-1.5px;margin-bottom:16px;line-height:1}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.sc-item{background:#1C2030;border-radius:10px;padding:10px 12px}
+.sc-item-v{font-size:15px;font-weight:700;color:#fff;letter-spacing:-0.3px}
+.sc-item-l{font-size:10px;color:#555B72;margin-top:1px;font-family:'DM Sans',sans-serif}
+.sc-foot{font-size:11px;color:#2A2F42;text-align:center;border-top:1px solid #1C2030;padding-top:12px;font-family:'DM Sans',sans-serif}
+
+/* ═══ SHARE OVERLAY ═══ */
+#share-overlay{
+  position:fixed;inset:0;z-index:9999;
+  background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:24px;
+}
+#share-overlay.active{display:flex;flex-direction:column;gap:14px}
+#share-preview{width:100%;max-width:360px;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+#share-preview img{width:100%;display:block}
+.share-btns{display:flex;gap:10px;width:100%;max-width:360px}
+.share-btns button{
+  flex:1;padding:13px;border:none;border-radius:10px;
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;
+}
+.sb-copy{background:var(--gold);color:#fff}
+.sb-close{background:#1C2030;color:#8A90A8}
+
+/* ═══ OFFLINE ═══ */
+#offline-banner{
+  display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:520px;z-index:9000;background:var(--red);color:#fff;
+  padding:8px 16px;gap:8px;align-items:center;justify-content:center;
+  font-size:13px;font-weight:500;
+}
+
+/* ═══ AREA CONVERTER ═══ */
+.conv-tabs{
+  display:flex;gap:6px;margin-bottom:16px;
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:5px;
+}
+.conv-tab{
+  flex:1;padding:11px 8px;border-radius:var(--radius-sm);
+  background:transparent;border:none;color:var(--text2);
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:all .25s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+.conv-tab.on{
+  background:linear-gradient(135deg,var(--gold),var(--orange));
+  color:#fff;box-shadow:0 4px 12px rgba(255,184,0,0.25);
+}
+.conv-pane{display:none;animation:pageIn .35s var(--ease) both}
+.conv-pane.on{display:block}
+
+.conv-row{display:flex;gap:8px}
+.conv-row input{flex:1;min-width:0}
+.conv-row select{
+  width:auto;min-width:140px;padding:12px 14px;
+  background:var(--input-bg);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+  outline:none;-webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23FFB800' stroke-width='3'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+  padding-right:32px;
+}
+
+.conv-swap-row{display:flex;justify-content:center;margin:-6px 0 -6px}
+.conv-swap{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--card);border:1.5px solid var(--border);
+  color:var(--text2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+.conv-swap:hover{border-color:var(--gold);color:var(--gold);transform:rotate(180deg)}
+.conv-swap:active{transform:rotate(180deg) scale(0.92)}
+
+#cv-to-val{
+  background:rgba(255,184,0,0.08);border-color:rgba(255,184,0,0.25);
+  color:var(--gold);font-weight:700;font-family:'Outfit',sans-serif;
+}
+
+.conv-all{display:flex;flex-direction:column;gap:8px}
+.conv-all-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 12px;background:var(--input-bg);border-radius:var(--radius-sm);
+  cursor:pointer;transition:all .15s var(--ease);
+  border:1px solid transparent;
+}
+.conv-all-row:hover{border-color:rgba(255,184,0,0.3);background:var(--card-hover)}
+.conv-all-row:active{transform:scale(0.98)}
+.conv-all-unit{font-size:12px;color:var(--text2);font-weight:500}
+.conv-all-val{font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:var(--text)}
+
+.conv-ref{display:flex;flex-direction:column;gap:6px}
+.ref-row{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12.5px;padding:7px 0;border-bottom:1px dashed var(--border);
+}
+.ref-row:last-child{border-bottom:none}
+.ref-row span{color:var(--text2)}
+.ref-row strong{color:var(--gold);font-weight:600;font-family:'DM Sans',sans-serif;font-size:12px;text-align:right}
+
+/* Room visual */
+.room-box{
+  position:relative;
+  border:2px solid var(--gold);
+  background:linear-gradient(135deg,rgba(255,184,0,0.08),rgba(255,107,44,0.04));
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Outfit',sans-serif;font-weight:600;
+  transition:all .4s var(--ease);
+}
+.room-label{
+  font-size:13px;color:var(--gold);text-align:center;
+  padding:4px 10px;background:var(--bg2);border-radius:6px;
+}
+.room-dim-top,.room-dim-side{
+  position:absolute;font-size:11px;font-weight:700;color:var(--gold);
+  font-family:'Outfit',sans-serif;letter-spacing:0.3px;
+  background:var(--bg);padding:2px 6px;border-radius:4px;
+  border:1px solid var(--border);
+}
+.room-dim-top{top:-12px;left:50%;transform:translateX(-50%)}
+.room-dim-side{right:-12px;top:50%;transform:translateY(-50%) rotate(0)}
+
+.room-comp{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.comp-pill{
+  display:inline-block;padding:6px 14px;border-radius:20px;
+  background:rgba(0,196,140,0.1);color:var(--green);
+  border:1px solid rgba(0,196,140,0.25);
+  font-size:13px;font-weight:600;
+}
+.comp-text{font-size:13px;color:var(--text2);line-height:1.5}
+
+.conv-all-row.copied{animation:copyFlash .4s ease}
+@keyframes copyFlash{0%,100%{background:var(--input-bg)}50%{background:rgba(0,196,140,0.15)}}
+
+/* ═══ SIMPLE CALCULATOR ═══ */
+.calc-display::before{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle,rgba(255,184,0,0.04) 0%,transparent 50%);
+  animation:calcGlow 4s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes calcGlow{0%,100%{transform:translate(0,0)}50%{transform:translate(10%,10%)}}
+.calc-history{
+  font-size:16px;color:var(--text2);text-align:right;
+  min-height:24px;font-family:'Outfit',sans-serif;font-weight:400;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  opacity:0.7;letter-spacing:0.5px;
+}
+.calc-current{
+  font-family:'Outfit',sans-serif;font-weight:700;
+  font-size:48px;color:#F0F2F8;text-align:right;
+  letter-spacing:-2px;line-height:1.1;
+  overflow:hidden;text-overflow:ellipsis;
+  word-break:break-all;
+}
+.calc-current.animate{animation:numPop .25s var(--ease)}
+@keyframes numPop{0%{transform:scale(0.95);opacity:0.6}100%{transform:scale(1);opacity:1}}
+.calc-error{color:#FF4757 !important;font-size:32px !important}
+
+.calc-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:420px;margin:0 auto}
+.calc-display{max-width:420px;margin-left:auto;margin-right:auto;background:linear-gradient(135deg,#0F1118,#1C2030);
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px 20px;margin-bottom:16px;min-height:140px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  position:relative;overflow:hidden;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.3);
+}
+.calc-key{
+  position:relative;overflow:hidden;
+  aspect-ratio:1;max-height:80px;border:none;border-radius:var(--radius);
+  background:var(--card);color:var(--text);
+  font-family:'Outfit',sans-serif;font-weight:600;font-size:22px;
+  cursor:pointer;transition:all .15s var(--ease);
+  display:flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--border);
+  -webkit-tap-highlight-color:transparent;
+}
+.calc-key:hover{transform:translateY(-2px);border-color:var(--gold)}
+.calc-key:active{transform:scale(0.94);background:var(--card-hover)}
+.calc-key::after{
+  content:'';position:absolute;top:50%;left:50%;
+  width:0;height:0;border-radius:50%;
+  background:rgba(255,184,0,0.3);
+  transform:translate(-50%,-50%);
+  transition:width .4s ease,height .4s ease,opacity .4s ease;
+  opacity:1;pointer-events:none;
+}
+.calc-key:active::after{width:120%;height:120%;opacity:0;transition:width .5s,height .5s,opacity .5s}
+.calc-key.op{
+  background:linear-gradient(135deg,#252B3A,#1C2030);
+  color:var(--gold);border-color:rgba(255,184,0,0.2);
+  font-size:24px;
+}
+.calc-key.op:hover{border-color:var(--gold);box-shadow:0 4px 16px rgba(255,184,0,0.15)}
+.calc-key.eq{
+  background:linear-gradient(135deg,var(--gold),var(--orange));
+  color:#fff;border:none;
+  box-shadow:0 4px 16px rgba(255,184,0,0.3);
+  font-size:26px;
+}
+.calc-key.eq:hover{box-shadow:0 6px 20px rgba(255,184,0,0.4);transform:translateY(-3px)}
+.calc-key.eq:active{transform:scale(0.94)}
+.calc-key.fn{
+  background:transparent;color:var(--text2);
+  border-color:var(--border);font-size:18px;
+}
+.calc-key.fn:hover{color:var(--red);border-color:var(--red)}
+
+/* Light theme adjustments */
+[data-theme="light"] .calc-display{
+  background:linear-gradient(135deg,#FFFFFF,#F4F5F9);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.04);
+}
+[data-theme="light"] .calc-current{color:#1A1D28}
+[data-theme="light"] .calc-key.op{background:linear-gradient(135deg,#F4F5F9,#FFFFFF)}
+
+/* ═══ RESPONSIVE ═══ */
+@media(min-width:768px){
+  body{max-width:100%}
+  .header,.lang-bar{padding-left:40px;padding-right:40px}
+  .screen{padding:28px 40px}
+  .calc-grid{grid-template-columns:repeat(3,1fr);gap:16px}
+  .home-title{font-size:36px}
+  .result .r-big{font-size:44px}
+  .result .r-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media(min-width:1024px){
+  .header,.lang-bar{padding-left:64px;padding-right:64px}
+  .screen{padding:40px 64px}
+  .home-title{font-size:44px}
+}
+
+/* ═══ SAVE BUTTON ═══ */
+.save-row{display:flex;gap:8px;margin-top:10px}
+.btn-save{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px;background:var(--card);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:13px;font-weight:600;cursor:pointer;transition:all .2s var(--ease);
+}
+.btn-save:hover{border-color:var(--gold);color:var(--gold)}
+.btn-save svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ═══ SAVED SCREEN ═══ */
+.saved-list{display:flex;flex-direction:column;gap:10px}
+.saved-card{
+  background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);
+  padding:14px 16px;transition:all .2s var(--ease);position:relative;
+}
+.saved-card:hover{border-color:rgba(255,184,0,0.3)}
+.saved-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.saved-icon{font-size:22px;flex-shrink:0}
+.saved-info{flex:1;min-width:0}
+.saved-name{font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;letter-spacing:-0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved-type{font-size:11px;color:var(--text3);margin-top:1px}
+.saved-summary{
+  font-size:13px;color:var(--text2);padding:8px 10px;margin-bottom:10px;
+  background:var(--input-bg);border-radius:var(--radius-sm);line-height:1.5;
+}
+.saved-summary strong{color:var(--gold);font-weight:600}
+.saved-date{font-size:10px;color:var(--text3);margin-bottom:8px}
+.saved-actions{display:flex;gap:8px}
+.saved-btn{
+  flex:1;padding:9px 10px;border:none;border-radius:var(--radius-sm);
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .2s var(--ease);display:flex;align-items:center;justify-content:center;gap:5px;
+}
+.saved-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sb-load{background:rgba(255,184,0,0.12);color:var(--gold)}
+.sb-load:hover{background:rgba(255,184,0,0.2)}
+.sb-edit{background:rgba(0,196,140,0.1);color:var(--green)}
+.sb-edit:hover{background:rgba(0,196,140,0.18)}
+.sb-del{background:rgba(255,71,87,0.1);color:var(--red)}
+.sb-del:hover{background:rgba(255,71,87,0.18)}
+.saved-count{font-size:12px;color:var(--text3);font-weight:500;margin-left:auto}
+.saved-header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+
+/* ═══ EMPTY STATE ═══ */
+.empty-state{
+  text-align:center;padding:48px 20px;
+}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:0.4}
+.empty-title{font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;color:var(--text2);margin-bottom:6px}
+.empty-desc{font-size:13px;color:var(--text3);line-height:1.5}
+
+/* ═══ SAVE MODAL ═══ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:9000;
+  background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:24px;
+}
+.modal-overlay.active{display:flex}
+.modal{
+  width:100%;max-width:380px;background:var(--card);
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;box-shadow:0 20px 60px rgba(0,0,0,0.4);
+}
+.modal-title{font-family:'Outfit',sans-serif;font-size:18px;font-weight:700;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:16px}
+.modal input[type="text"]{
+  width:100%;padding:12px 14px;background:var(--input-bg);
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;
+  outline:none;margin-bottom:14px;
+}
+.modal input[type="text"]:focus{border-color:var(--gold)}
+.modal-btns{display:flex;gap:10px}
+.modal-btns button{
+  flex:1;padding:12px;border:none;border-radius:var(--radius-sm);
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;
+}
+.mb-save{background:linear-gradient(135deg,var(--gold),var(--orange));color:#fff}
+.mb-cancel{background:var(--input-bg);color:var(--text2);border:1.5px solid var(--border) !important}
+
+/* ═══ TOAST ═══ */
+.toast{
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px 20px;
+  font-size:13px;font-weight:600;color:var(--green);
+  box-shadow:0 8px 30px rgba(0,0,0,0.3);z-index:9500;
+  transition:transform .35s var(--ease);display:flex;align-items:center;gap:8px;
+  white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body data-theme="dark">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo" onclick="go('home')" style="cursor:pointer">
+    <span>Emi</span><em>Guru</em><span class="logo-dot"></span>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="openLangModal()" id="langBtn" title="Change language">🌐</button>
+    <button class="icon-btn" onclick="shareApp()" id="shareBtn" title="Share app">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    </button>
+    <button class="icon-btn" onclick="go('saved')" id="savedBtn" title="Saved calculations" style="position:relative">💾<span id="saved-badge" style="display:none;position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:var(--orange);color:#fff;font-size:9px;font-weight:700;line-height:16px;text-align:center"></span></button>
+    <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
+  </div>
+</div>
+
+<!-- ═══ ONBOARDING ═══ -->
+<div class="onboard-overlay" id="onboarding">
+  <div class="ob-step" id="ob-step-1">
+    <div class="ob-icon">🌐</div>
+    <div class="ob-title">Choose your <em>language</em></div>
+    <div class="ob-sub">You can change this anytime from the top menu.</div>
+    <div class="ob-lang-grid">
+      <button class="ob-lang on" onclick="pickLang('en',this)">English</button>
+      <button class="ob-lang" onclick="pickLang('hi',this)">हिन्दी</button>
+      <button class="ob-lang" onclick="pickLang('mr',this)">मराठी</button>
+      <button class="ob-lang" onclick="pickLang('bn',this)">বাংলা</button>
+      <button class="ob-lang" onclick="pickLang('ta',this)">தமிழ்</button>
+      <button class="ob-lang" onclick="pickLang('te',this)">తెలుగు</button>
+      <button class="ob-lang" onclick="pickLang('kn',this)">ಕನ್ನಡ</button>
+      <button class="ob-lang" onclick="pickLang('gu',this)">ગુજરાતી</button>
+      <button class="ob-lang" onclick="pickLang('ml',this)">മലയാളം</button>
+    </div>
+    <button class="ob-btn" onclick="obNextStep()">Continue →</button>
+  </div>
+  <div class="ob-step" id="ob-step-2" style="display:none">
+    <div class="ob-icon">👋</div>
+    <div class="ob-title">Welcome to <em>EmiGuru</em></div>
+    <div class="ob-sub">Your smart loan planner with EMI, Affordability, Prepayment &amp; more.</div>
+    <input type="text" class="ob-input" id="ob-name" placeholder="What's your name?" maxlength="30" autocomplete="off">
+    <button class="ob-btn" id="ob-start" onclick="finishOnboarding()" disabled>Let's Go →</button>
+    <button class="ob-skip" onclick="finishOnboarding(true)">Skip for now</button>
+  </div>
+</div>
+
+<!-- ═══ HOME ═══ -->
+<div class="screen active" id="s-home">
+  <div class="greeting" id="greeting" style="display:none"><span class="wave">👋</span> <span id="greet-text"></span></div>
+  <div class="home-title" id="hero-title">Smart <em id="hero-brand">Loan Planner</em></div>
+  <div class="home-sub" id="hero-sub">Plan smarter. Save more. Decide with confidence.</div>
+
+  <div class="calc-grid">
+    <div class="calc-card" onclick="go('emi')">
+      <span class="cc-icon">🧮</span>
+      <div class="cc-name" data-i18n="emiTitle">EMI Calculator</div>
+      <div class="cc-desc" data-i18n="emiDesc">Home, Car & Personal loans</div>
+    </div>
+    <div class="calc-card" onclick="go('afford')">
+      <span class="cc-icon">💰</span>
+      <div class="cc-name" data-i18n="affTitle">Affordability</div>
+      <div class="cc-desc" data-i18n="affDesc">What can you buy on your salary?</div>
+    </div>
+    <div class="calc-card" onclick="go('prepay')">
+      <span class="cc-icon">⚡</span>
+      <div class="cc-name" data-i18n="ppTitle">Prepayment</div>
+      <div class="cc-desc" data-i18n="ppDesc">Save lakhs by paying early</div>
+    </div>
+    <div class="calc-card" onclick="go('compare')">
+      <span class="cc-icon">⚖️</span>
+      <div class="cc-name" data-i18n="cmpTitle">Compare Loans</div>
+      <div class="cc-desc" data-i18n="cmpDesc">Pick the better offer</div>
+    </div>
+    <div class="calc-card" onclick="go('rentbuy')">
+      <span class="cc-icon">🏠</span>
+      <div class="cc-name" data-i18n="rbTitle">Rent vs Buy</div>
+      <div class="cc-desc" data-i18n="rbDesc">When does buying beat renting?</div>
+    </div>
+    <div class="calc-card" onclick="go('sip')">
+      <span class="cc-icon">📈</span>
+      <div class="cc-name" data-i18n="sipTitle">SIP Calculator</div>
+      <div class="cc-desc" data-i18n="sipDesc">Grow your wealth with SIP</div>
+    </div>
+    <div class="calc-card" onclick="go('simple')">
+      <span class="cc-icon">➗</span>
+      <div class="cc-name">Calculator</div>
+      <div class="cc-desc">Quick calculations on the go</div>
+    </div>
+    <div class="calc-card" onclick="go('convert')">
+      <span class="cc-icon">📐</span>
+      <div class="cc-name">Area Converter</div>
+      <div class="cc-desc">sqft, sqm, gunta & room sizes</div>
+    </div>
+    <div class="calc-card" onclick="go('saved')" style="border-color:rgba(255,184,0,0.2);background:linear-gradient(135deg,var(--card),rgba(255,184,0,0.03))">
+      <span class="cc-icon">💾</span>
+      <div class="cc-name">Saved</div>
+      <div class="cc-desc"><span id="home-saved-count">0</span> saved calculations</div>
+    </div>
+  </div>
+
+  <div class="tip-strip" id="tip-card">
+    <span id="tip-icon" style="font-size:20px;flex-shrink:0">💡</span>
+    <div id="tip-text" style="padding-right:30px"><strong>Pro Tip:</strong> Even a 0.5% lower rate on ₹50L saves over <strong>₹2.5 Lakhs</strong> in 20 years.</div>
+    <div class="tip-dots" id="tip-dots"></div>
+  </div>
+
+  <!-- SHARE CARD -->
+  <div class="share-card" onclick="shareApp()">
+    <div class="share-left">
+      <div class="share-icon-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      </div>
+      <div>
+        <div class="share-title">Share EmiGuru</div>
+        <div class="share-desc">Help friends & family plan their loans smarter</div>
+      </div>
+    </div>
+    <div class="share-arrow">→</div>
+  </div>
+</div>
+
+<!-- ═══ EMI CALCULATOR ═══ -->
+<div class="screen" id="s-emi">
+  <div class="back-row" onclick="go('home')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back</div>
+  <div class="s-title">EMI Calculator</div>
+  <div class="s-sub">Home · Car · Personal Loan</div>
+
+  <div class="type-row">
+    <div class="type-pill on" onclick="setLoanType(this,8.5,20)">🏠 Home</div>
+    <div class="type-pill" onclick="setLoanType(this,9.0,7)">🚗 Car</div>
+    <div class="type-pill" onclick="setLoanType(this,12.5,5)">👤 Personal</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Loan Details</div>
+    <div class="field">
+      <div class="field-label">Loan Amount (₹)</div>
+      <input type="number" id="emi-amt" value="5000000" min="100000" max="100000000" step="10000" oninput="calcEmi()">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <div class="field-label">Interest Rate (%)</div>
+        <input type="number" id="emi-rate" value="8.5" min="1" max="30" step="0.1" oninput="calcEmi()">
+      </div>
+      <div class="field">
+        <div class="field-label">Tenure (Years)</div>
+        <input type="number" id="emi-tenure" value="20" min="1" max="30" step="1" oninput="calcEmi()">
+      </div>
+    </div>
+  </div>
+
+  <div class="result" id="emi-result">
+    <div class="r-label">Monthly EMI</div>
+    <div class="r-big" id="emi-monthly">₹43,391</div>
+    <div class="r-grid">
+      <div class="r-item"><div class="r-val" id="emi-principal">₹50,00,000</div><div class="r-lbl">Principal</div></div>
+      <div class="r-item"><div class="r-val" id="emi-interest">₹54,13,827</div><div class="r-lbl">Total Interest</div></div>
+      <div class="r-item"><div class="r-val" id="emi-total">₹1,04,13,827</div><div class="r-lbl">Total Payment</div></div>
+      <div class="r-item"><div class="r-val" id="emi-ratio">52%</div><div class="r-lbl">Interest Ratio</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chart-row">
+      <svg width="100" height="100" viewBox="0 0 100 100" id="emi-pie">
+        <circle cx="50" cy="50" r="36" fill="none" stroke="var(--gold)" stroke-width="18"/>
+        <circle cx="50" cy="50" r="36" fill="none" stroke="var(--orange)" stroke-width="18" stroke-dasharray="0 226.2" stroke-dashoffset="-56.5" id="emi-pie-seg"/>
+      </svg>
+      <div class="legend">
+        <div class="legend-row"><div class="legend-dot" style="background:var(--gold)"></div><div class="legend-k">Principal</div><div class="legend-v" id="emi-p-pct">48%</div></div>
+        <div class="legend-row"><div class="legend-dot" style="background:var(--orange)"></div><div class="legend-k">Interest</div><div class="legend-v" id="emi-i-pct">52%</div></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-ghost btn" onclick="go('amort')">📊 View Amortization Schedule</button>
+  <div class="save-row"><button class="btn-save" onclick="openSaveModal('emi')"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save This Calculation</button></div>
+  <div class="save-row" style="margin-top:0"><button class="btn-save" style="border-color:rgba(0,196,140,0.3);color:var(--green)" onclick="generateEmiPDF()"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg> Generate PDF Report</button></div>
+</div>
+
+<!-- ═══ AFFORDABILITY ═══ -->
+<div class="screen" id="s-afford">
+  <div class="back-row" onclick="go('home')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back</div>
+  <div class="s-title">Affordability Check</div>
+  <div class="s-sub">Find what property you can buy on your salary</div>
+
+  <div class="card">
+    <div class="card-title">Your Financial Profile</div>
+    <div class="field-row">
+      <div class="field">
+        <div class="field-label">Monthly Salary (₹)</div>
+        <input type="number" id="aff-salary" value="60000" min="10000" max="5000000" step="1000" oninput="calcAfford()">
+      </div>
+      <div class="field">
+        <div class="field-label">Existing EMIs (₹)</div>
+        <input type="number" id="aff-existing" value="0" min="0" max="500000" step="500" oninput="calcAfford()">
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label">Down Payment Available (₹)</div>
+      <input type="number" id="aff-dp" value="500000" min="0" max="50000000" step="10000" oninput="calcAfford()">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <div class="field-label">Interest Rate (%)</div>
+        <input type="number" id="aff-rate" value="8.5" min="4" max="20" step="0.1" oninput="calcAfford()">
+      </div>
+      <div class="field">
+        <div class="field-label">Tenure (Years)</div>
+        <select id="aff-tenure" onchange="calcAfford()">
+          <option value="120">10 Years</option>
+          <option value="180">15 Years</option>
+          <option value="240" selected>20 Years</option>
+          <option value="300">25 Years</option>
+          <option value="360">30 Years</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="result" id="afford-result">
+    <div class="r-label">Maximum Property Value</div>
+    <div class="r-big" id="aff-max-prop">₹44,50,000</div>
+    <div class="r-grid">
+      <div class="r-item"><div class="r-val" id="aff-max-loan">₹39,50,000</div><div class="r-lbl">Eligible Loan</div></div>
+      <div class="r-item"><div class="r-val" id="aff-emi-pay">₹34,200</div><div class="r-lbl">Monthly EMI</div></div>
+      <div class="r-item"><div class="r-val" id="aff-foir">57%</div><div class="r-lbl">FOIR Used</div></div>
+      <div class="r-item"><div class="r-val" id="aff-status">✅ Good</div><div class="r-lbl">Loan Health</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">EMI Burden Meter</div>
+    <div class="meter"><div class="meter-fill" id="aff-meter" style="width:57%"></div></div>
+    <div class="meter-labels"><span>0%</span><span>Safe &lt;40%</span><span>100%</span></div>
+    <div style="font-size:12px;color:var(--text2);margin-top:10px" id="aff-advice">Banks generally approve loans where EMI is below 40–50% of income.</div>
+  </div>
+  <div class="save-row"><button class="btn-save" onclick="openSaveModal('afford')"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save This Calculation</button></div>
+  <div class="save-row" style="margin-top:0"><button class="btn-save" style="border-color:rgba(0,196,140,0.3);color:var(--green)" onclick="generateAffordPDF()"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg> Generate PDF Report</button></div>
+</div>
+
+<!-- ═══ PREPAYMENT ═══ -->
+<div class="screen" id="s-prepay">
+  <div class="back-row" onclick="go('home')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back</div>
+  <div class="s-title">Prepayment Planner</div>
+  <div class="s-sub">Discover how much you save by paying early</div>
+
+  <div class="card">
+    <div class="card-title">Original Loan</div>
+    <div class="field">
+      <div class="field-label">Loan Amount (₹)</div>
+      <input type="number" id="pp-amt" value="5000000" min="100000" max="100000000" step="10000" oninput="calcPP()">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <div class="field-label">Interest Rate (%)</div>
+        <input type="number" id="pp-rate" value="8.5" min="4" max="20" step="0.1" oninput="calcPP()">
+      </div>
+      <div class="field">
+        <div class="field-label">Tenure (Years)</div>
+        <input type="number" id="pp-tenure" value="20" min="1" max="30" step="1" oninput="calcPP()">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Prepayment Details</div>
+    <div class="field-row">
+      <div class="field">
+        <div class="field-label">After Year</div>
+        <input type="number" id="pp-after" value="2" min="1" max="29" step="1" oninput="calcPP()">
+      </div>
+      <div class="field">
+        <div class="field-label">Amount (₹)</div>
+        <input type="number" id="pp-payment" value="300000" min="10000" max="50000000" step="10000" oninput="calcPP()">
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label">After Prepayment — Prefer</div>
+      <select id="pp-choice" onchange="calcPP()">
+        <option value="emi">Reduce EMI (keep tenure)</option>
+        <option value="tenure" selected>Reduce Tenure (keep EMI)</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="btn" onclick="calcPP(true)" style="margin-bottom:14px">⚡ Calculate Savings</button>
+
+  <div id="pp-result-box" style="display:none">
+    <div class="save-pill" id="pp-save-pill">💰 You save ₹0</div>
+    <div class="result">
+      <div class="r-label">Interest Saved</div>
+      <div class="r-big" id="pp-saved">₹0</div>
+      <div class="r-grid">
+        <div class="r-item"><div class="r-val" id="pp-before">₹0</div><div class="r-lbl">Without Prepay</div></div>
+        <div class="r-item"><div class="r-val" id="pp-after-int">₹0</div><div class="r-lbl">With Prepay</div></div>
+        <div class="r-item"><div class="r-val" id="pp-new-emi">₹0</div><div class="r-lbl">New EMI</div></div>
+        <div class="r-item"><div class="r-val" id="pp-new-ten">0</div><div class="r-lbl">New Tenure</div></div>
+      </div>
+    </div>
+    <div class="save-row"><button class="btn-save" onclick="openSaveModal('prepay')"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save This Calculation</button></div>
+  </div>
+</div>
+
+<!-- ═══ COMPARE ═══ -->
+<div class="screen" id="s-compare">
+  <div class="back-row" onclick="go('home')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back</div>
+  <div class="s-title">Loan Comparison</div>
+  <div class="s-sub">Compare two loan offers side by side</div>
+
+  <div class="cmp-grid" style="margin-bottom:14px">
+    <div class="card" style="margin:0">
+      <div class="card-title">🅰️ LOAN A</div>
+      <div class="field"><div class="field-label">Amount (₹)</div><input type="number" id="ca-amt" value="5000000" oninput="calcCmp()"></div>
+      <div class="field"><div class="field-label">Rate (%)</div><input type="number" id="ca-rate" value="8.5" step="0.1" oninput="calcCmp()"></div>
+      <div class="field"><div class="field-label">Years</div><input type="number" id="ca-tenure" value="20" oninput="calcCmp()"></div>
+    </div>
+    <div class="card" style="margin:0">
+      <div class="card-title">🅱️ LOAN B</div>
+      <div class="field"><div class="field-label">Amount (₹)</div><input type="number" id="cb-amt" value="5000000" oninput="calcCmp()"></div>
+      <div class="field"><div class="field-label">Rate (%)</div><input type="number" id="cb-rate" value="9.0" step="0.1" oninput="calcCmp()"></div>
+      <div class="field"><div class="field-label">Years</div><input type="number" id="cb-tenure" value="20" oninput="calcCmp()"></div>
+    </div>
+  </div>
+
+  <button class="btn" onclick="calcCmp(true)" style="margin-bottom:14px">⚖️ Compare Now</button>
+
+  <div id="cmp-result" style="display:none">
+    <div class="cmp-grid" style="margin-bottom:12px">
+      <div class="cmp-card" id="cca">
+        <div class="cmp-head">Loan A <span class="badge" id="cca-badge" style="display:none">BETTER</span></div>
+        <div class="cmp-row"><div class="cmp-val" id="cca-emi">—</div><div class="cmp-lbl">Monthly EMI</div></div>
+        <div class="divider"></div>
+        <div class="cmp-row"><div class="cmp-val" id="cca-int">—</div><div class="cmp-lbl">Total Interest</div></div>
+        <div class="cmp-row"><div class="cmp-val" id="cca-total">—</div><div class="cmp-lbl">Total Payment</div></div>
+      </div>
+      <div class="cmp-card" id="ccb">
+        <div class="cmp-head">Loan B <span class="badge" id="ccb-badge" style="display:none">BETTER</span></div>
+        <div class="cmp-row"><div class="cmp-val" id="ccb-emi">—</div><div class="cmp-lbl">Monthly EMI</div></div>
+        <div class="divider"></div>
+        <div class="cmp-row"><div class="cmp-val" id="ccb-int">—</div><div class="cmp-lbl">Total Interest</div></div>
+        <div class="cmp-row"><div class="cmp-val" id="ccb-total">—</div><div class="cmp-lbl">Total Payment</div></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-title">Verdict</div><div id="verdict-text" style="font-size:13px;color:var(--text2);line-height:1.6"></div></div>
+    <div class="save-row"><button class="btn-save" onclick="openSaveModal('compare')"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save This Comparison</button></div>
+  </div>
+</div>
+
+<!-- ═══ RENT VS BUY ═══ -->
+<div class="screen" id="s-rentbuy">
+  <div class="back-row" onclick="go('home')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back</div>
+  <div class="s-title">Rent vs Buy</div>
+  <div class="s-sub">Find your break-even year</div>
+
+  <div class="card">
+    <div class="card-title">Your Situation</div>
+    <div class="field-row">
+      <div class="field"><div class="field-label">Monthly Rent (₹)</div><input type="number" id="rb-rent" value="20000" min="1000" max="500000" step="500" oninput="calcRB()"></div>
+      <div class="field"><div class="field-label">Property Price (₹)</div><input type="number" id="rb-price" value="6000000" min="500000" max="100000000" step="50000" oninput="calcRB()"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><div class="field-label">Down Payment (%)</div><input type="number" id="rb-dp" value="20" min="5" max="80" step="1" oninput="calcRB()"></div>
+      <div class="field"><div class="field-label">Loan Rate (%)</div><input type="number" id="rb-rate" value="8.5" min="4" max="18" step="0.1" oninput="calcRB()"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Growth Assumptions</div>
+    <div class="field-row">
+      <div class="field"><div class="field-label">Appreciation (%/yr)</div><input type="number" id="rb-appr" value="6" min="0" max="20" step="0.5" oninput="calcRB()"></div>
+      <div class="field"><div class="field-label">Rent Increase (%/yr)</div><input type="number" id="rb-rentinc" value="5" min="0" max="20" step="1" oninput="calcRB()"></div>
+    </div>
+    <div class="field">
+      <div class="field-label">Loan Tenure</div>
+      <select id="rb-tenure" onchange="calcRB()">
+        <option value="10">10 Years</option><option value="15">15 Years</option>
+        <option value="20" selected>20 Years</option><option value="25">25 Years</option><option value="30">30 Years</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="result" id="rb-result">
+    <div class="r-label">Break-Even Point</div>
+    <div class="r-big" id="rb-breakeven">Year 9</div>
+    <div class="r-grid">
+      <div class="r-item"><div class="r-val" id="rb-emi">₹0</div><div class="r-lbl">Monthly EMI</div></div>
+      <div class="r-item"><div class="r-val" id="rb-dp-val">₹0</div><div class="r-lbl">Down Payment</div></div>
+      <div class="r-item"><div class="r-val" id="rb-buy20">₹0</div><div class="r-lbl">Buy Cost (20yr)</div></div>
+      <div class="r-item"><div class="r-val" id="rb-rent20">₹0</div><div class="r-lbl">Rent Cost (20yr)</div></div>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-title">Verdict</div><div id="rb-verdict" style="font-size:13px;color:var(--text2);line-height:1.6"></div></div>
+  <div class="card"><div class="card-title">Year-by-Year</div><div class="tbl-wrap" style="max-height:260px"><table><thead><tr><th>Year</th><th>Net Buy</th><th>Net Rent</th><th>Winner</th></tr></thead><tbody id="rb-tbody"></tbody></table></div></div>
+  <div class="save-row"><button class="btn-save" onclick="openSaveModal('rentbuy')"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save This Analysis</button></div>
+</div>
+
+<!-- ═══ SIP ═══ -->
+<div class="screen" id="s-sip">
+  <div class="back-row" onclick="go('home')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back</div>
+  <div class="s-title">SIP Calculator</div>
+  <div class="s-sub">Systematic Investment Plan — grow your wealth</div>
+
+  <div class="card">
+    <div class="card-title">SIP Details</div>
+    <div class="field"><div class="field-label">Monthly SIP (₹)</div><input type="number" id="sip-amt" value="10000" min="100" max="10000000" step="500" oninput="calcSIP()"></div>
+    <div class="field-row">
+      <div class="field"><div class="field-label">Expected Return (%/yr)</div><input type="number" id="sip-rate" value="12" min="1" max="40" step="0.5" oninput="calcSIP()"></div>
+      <div class="field"><div class="field-label">Period (Years)</div><input type="number" id="sip-years" value="10" min="1" max="50" step="1" oninput="calcSIP()"></div>
+    </div>
+  </div>
+
+  <div class="result" id="sip-result">
+    <div class="r-label">Maturity Value</div>
+    <div class="r-big" id="sip-maturity">₹0</div>
+    <div class="r-grid">
+      <div class="r-item"><div class="r-val" id="sip-invested">₹0</div><div class="r-lbl">Total Invested</div></div>
+      <div class="r-item"><div class="r-val" id="sip-returns">₹0</div><div class="r-lbl">Est. Returns</div></div>
+      <div class="r-item"><div class="r-val" id="sip-gain-pct">0%</div><div class="r-lbl">Wealth Gain</div></div>
+      <div class="r-item"><div class="r-val" id="sip-xirr">0x</div><div class="r-lbl">Multiplier</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chart-row">
+      <svg width="100" height="100" viewBox="0 0 100 100" id="sip-pie">
+        <circle cx="50" cy="50" r="36" fill="none" stroke="var(--green)" stroke-width="18"/>
+        <circle cx="50" cy="50" r="36" fill="none" stroke="var(--gold)" stroke-width="18" stroke-dasharray="0 226.2" stroke-dashoffset="-56.5" id="sip-pie-seg"/>
+      </svg>
+      <div class="legend">
+        <div class="legend-row"><div class="legend-dot" style="background:var(--green)"></div><div class="legend-k">Invested</div><div class="legend-v" id="sip-inv-pct">50%</div></div>
+        <div class="legend-row"><div class="legend-dot" style="background:var(--gold)"></div><div class="legend-k">Returns</div><div class="legend-v" id="sip-ret-pct">50%</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-title">Growth Milestones</div><div class="tbl-wrap" style="max-height:260px"><table><thead><tr><th>Year</th><th>Invested</th><th>Value</th><th>Gain</th></tr></thead><tbody id="sip-tbody"></tbody></table></div></div>
+  <div class="save-row"><button class="btn-save" onclick="openSaveModal('sip')"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save This Calculation</button></div>
+</div>
+
+<!-- ═══ AMORTIZATION ═══ -->
+<div class="screen" id="s-amort">
+  <div class="back-row" onclick="go('emi')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back to EMI</div>
+  <div class="s-title">Amortization Schedule</div>
+  <div class="s-sub">Month-by-month loan breakdown</div>
+
+  <div class="card">
+    <div class="card-title">Loan Parameters</div>
+    <div class="field"><div class="field-label">Principal (₹)</div><input type="number" id="am-amt" value="5000000" oninput="calcAmort()"></div>
+    <div class="field-row">
+      <div class="field"><div class="field-label">Rate (%)</div><input type="number" id="am-rate" value="8.5" step="0.1" oninput="calcAmort()"></div>
+      <div class="field"><div class="field-label">Years</div><input type="number" id="am-tenure" value="20" oninput="calcAmort()"></div>
+    </div>
+  </div>
+
+  <div class="result" style="margin-bottom:14px">
+    <div class="r-label">Monthly EMI</div>
+    <div class="r-big" id="am-emi">₹43,391</div>
+    <div class="r-grid" style="grid-template-columns:1fr 1fr">
+      <div class="r-item"><div class="r-val" id="am-total-int">₹54,13,827</div><div class="r-lbl">Total Interest</div></div>
+      <div class="r-item"><div class="r-val" id="am-total-pay">₹1,04,13,827</div><div class="r-lbl">Total Payment</div></div>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-title">Schedule</div><div class="tbl-wrap"><table><thead><tr><th>Month</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody id="amort-tbody"></tbody></table></div></div>
+</div>
+
+<!-- ═══ SAVED CALCULATIONS ═══ -->
+<div class="screen" id="s-saved">
+  <div class="back-row" onclick="go('home')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back</div>
+  <div class="saved-header">
+    <div class="s-title">Saved Calculations</div>
+    <div class="saved-count" id="saved-count-label">0 saved</div>
+  </div>
+  <div class="s-sub">Your saved EMI plans, comparisons & analyses</div>
+  <div class="saved-list" id="saved-list"></div>
+</div>
+
+<!-- ═══ SIMPLE CALCULATOR ═══ -->
+<div class="screen" id="s-simple">
+  <div class="back-row" onclick="go('home')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back</div>
+  <div class="s-title">Calculator</div>
+  <div class="s-sub">Quick math, beautifully done</div>
+
+  <div class="calc-display">
+    <div class="calc-history" id="calc-history">&nbsp;</div>
+    <div class="calc-current" id="calc-current">0</div>
+  </div>
+
+  <div class="calc-pad">
+    <button class="calc-key fn" onclick="calcKey('AC')">AC</button>
+    <button class="calc-key fn" onclick="calcKey('DEL')">⌫</button>
+    <button class="calc-key fn" onclick="calcKey('%')">%</button>
+    <button class="calc-key op" onclick="calcKey('÷')">÷</button>
+
+    <button class="calc-key" onclick="calcKey('7')">7</button>
+    <button class="calc-key" onclick="calcKey('8')">8</button>
+    <button class="calc-key" onclick="calcKey('9')">9</button>
+    <button class="calc-key op" onclick="calcKey('×')">×</button>
+
+    <button class="calc-key" onclick="calcKey('4')">4</button>
+    <button class="calc-key" onclick="calcKey('5')">5</button>
+    <button class="calc-key" onclick="calcKey('6')">6</button>
+    <button class="calc-key op" onclick="calcKey('−')">−</button>
+
+    <button class="calc-key" onclick="calcKey('1')">1</button>
+    <button class="calc-key" onclick="calcKey('2')">2</button>
+    <button class="calc-key" onclick="calcKey('3')">3</button>
+    <button class="calc-key op" onclick="calcKey('+')">+</button>
+
+    <button class="calc-key" onclick="calcKey('±')">±</button>
+    <button class="calc-key" onclick="calcKey('0')">0</button>
+    <button class="calc-key" onclick="calcKey('.')">.</button>
+    <button class="calc-key eq" onclick="calcKey('=')">=</button>
+  </div>
+</div>
+
+<!-- ═══ AREA CONVERTER ═══ -->
+<div class="screen" id="s-convert">
+  <div class="back-row" onclick="go('home')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back</div>
+  <div class="s-title">Area Converter</div>
+  <div class="s-sub">Real estate units & room size calculator</div>
+
+  <!-- Tab switcher -->
+  <div class="conv-tabs">
+    <button class="conv-tab on" id="ct-area" onclick="convTab('area')">
+      <span style="font-size:16px">⇄</span> Area Convert
+    </button>
+    <button class="conv-tab" id="ct-room" onclick="convTab('room')">
+      <span style="font-size:16px">📏</span> Room Size
+    </button>
+  </div>
+
+  <!-- TAB 1: AREA CONVERSION -->
+  <div class="conv-pane on" id="cp-area">
+    <div class="card">
+      <div class="card-title">Convert Between Units</div>
+
+      <div class="field">
+        <div class="field-label">From</div>
+        <div class="conv-row">
+          <input type="number" id="cv-from-val" value="1000" step="any" oninput="convertArea()">
+          <select id="cv-from-unit" onchange="convertArea()">
+            <option value="sqft">Square Feet (sqft)</option>
+            <option value="sqm">Square Metre (sqm)</option>
+            <option value="sqyd">Square Yard (sqyd / Gaj)</option>
+            <option value="gunta">Gunta (Maharashtra)</option>
+            <option value="acre">Acre</option>
+            <option value="hectare">Hectare</option>
+            <option value="sqin">Square Inch</option>
+            <option value="sqcm">Square Centimetre</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="conv-swap-row">
+        <button class="conv-swap" onclick="swapUnits()" title="Swap units">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </button>
+      </div>
+
+      <div class="field">
+        <div class="field-label">To</div>
+        <div class="conv-row">
+          <input type="text" id="cv-to-val" readonly>
+          <select id="cv-to-unit" onchange="convertArea()">
+            <option value="sqm">Square Metre (sqm)</option>
+            <option value="sqft" selected>Square Feet (sqft)</option>
+            <option value="sqyd">Square Yard (sqyd / Gaj)</option>
+            <option value="gunta">Gunta (Maharashtra)</option>
+            <option value="acre">Acre</option>
+            <option value="hectare">Hectare</option>
+            <option value="sqin">Square Inch</option>
+            <option value="sqcm">Square Centimetre</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- All units at once card -->
+    <div class="card">
+      <div class="card-title">Equivalent in All Units</div>
+      <div class="conv-all" id="conv-all-list"></div>
+    </div>
+
+    <!-- Quick reference -->
+    <div class="card">
+      <div class="card-title">Quick Reference</div>
+      <div class="conv-ref">
+        <div class="ref-row"><span>1 Square Metre</span><strong>= 10.764 sqft</strong></div>
+        <div class="ref-row"><span>1 Square Yard (Gaj)</span><strong>= 9 sqft</strong></div>
+        <div class="ref-row"><span>1 Gunta (Maharashtra)</span><strong>= 1,089 sqft</strong></div>
+        <div class="ref-row"><span>1 Acre</span><strong>= 43,560 sqft = 40 Gunta</strong></div>
+        <div class="ref-row"><span>1 Hectare</span><strong>= 2.47 Acres = 1.07 Lakh sqft</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ROOM SIZE CALCULATOR -->
+  <div class="conv-pane" id="cp-room">
+    <div class="card">
+      <div class="card-title">📏 Room Dimensions</div>
+      <div class="field-row">
+        <div class="field">
+          <div class="field-label">Length</div>
+          <input type="number" id="rm-length" value="3.2" step="any" oninput="calcRoom()">
+        </div>
+        <div class="field">
+          <div class="field-label">Width</div>
+          <input type="number" id="rm-width" value="4.7" step="any" oninput="calcRoom()">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Input Unit</div>
+        <div class="type-row">
+          <div class="type-pill on" onclick="setRoomUnit(this,'m')">Metres (m)</div>
+          <div class="type-pill" onclick="setRoomUnit(this,'ft')">Feet (ft)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Big result card -->
+    <div class="result" id="room-result">
+      <div class="r-label">Room Area</div>
+      <div class="r-big" id="rm-area-big">15.04 sqm</div>
+      <div class="r-grid">
+        <div class="r-item"><div class="r-val" id="rm-sqft">161.89 sqft</div><div class="r-lbl">Square Feet</div></div>
+        <div class="r-item"><div class="r-val" id="rm-sqyd">17.99 sqyd</div><div class="r-lbl">Square Yards</div></div>
+      </div>
+    </div>
+
+    <!-- Visual preview -->
+    <div class="card">
+      <div class="card-title">Visual Preview</div>
+      <div id="room-visual-wrap" style="display:flex;justify-content:center;align-items:center;padding:14px 0;min-height:180px">
+        <div id="room-visual" class="room-box">
+          <div class="room-dim-top" id="rm-dim-w">4.7m</div>
+          <div class="room-dim-side" id="rm-dim-l">3.2m</div>
+          <div class="room-label">Bedroom</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Common room size reference -->
+    <div class="card">
+      <div class="card-title">Is This Room Big or Small?</div>
+      <div id="room-comparison" class="room-comp">
+        <div class="comp-pill" id="comp-pill">📦 Standard Bedroom</div>
+        <div class="comp-text" id="comp-text">Comparable to a typical master bedroom.</div>
+      </div>
+
+      <div class="conv-ref" style="margin-top:14px">
+        <div class="ref-row"><span>Bathroom (small)</span><strong>~ 3-5 sqm / 32-54 sqft</strong></div>
+        <div class="ref-row"><span>Kitchen (typical)</span><strong>~ 8-12 sqm / 86-129 sqft</strong></div>
+        <div class="ref-row"><span>Bedroom (master)</span><strong>~ 12-18 sqm / 129-194 sqft</strong></div>
+        <div class="ref-row"><span>Living Room</span><strong>~ 15-25 sqm / 161-269 sqft</strong></div>
+        <div class="ref-row"><span>1 BHK (carpet)</span><strong>~ 35-50 sqm / 376-538 sqft</strong></div>
+        <div class="ref-row"><span>2 BHK (carpet)</span><strong>~ 55-75 sqm / 590-806 sqft</strong></div>
+        <div class="ref-row"><span>3 BHK (carpet)</span><strong>~ 85-110 sqm / 915-1185 sqft</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE MODAL -->
+<div class="modal-overlay" id="save-modal" onclick="if(event.target===this)closeSaveModal()">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">💾 Save Calculation</div>
+    <div class="modal-sub" id="modal-sub">Give this calculation a name so you can find it later</div>
+    <input type="text" id="save-name" placeholder="e.g. HDFC Home Loan 8.4%" maxlength="60" autocomplete="off">
+    <div class="modal-btns">
+      <button class="mb-cancel" onclick="closeSaveModal()">Cancel</button>
+      <button class="mb-save" onclick="confirmSave()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- LANG MODAL -->
+<div class="modal-overlay" id="lang-modal" onclick="if(event.target===this)closeLangModal()">
+  <div class="modal">
+    <div class="modal-title">🌐 Choose Language</div>
+    <div class="modal-sub">Select your preferred language</div>
+    <div class="lang-modal-grid">
+      <button onclick="pickLangModal('en',this)" data-lang="en">English</button>
+      <button onclick="pickLangModal('hi',this)" data-lang="hi">हिन्दी</button>
+      <button onclick="pickLangModal('mr',this)" data-lang="mr">मराठी</button>
+      <button onclick="pickLangModal('bn',this)" data-lang="bn">বাংলা</button>
+      <button onclick="pickLangModal('ta',this)" data-lang="ta">தமிழ்</button>
+      <button onclick="pickLangModal('te',this)" data-lang="te">తెలుగు</button>
+      <button onclick="pickLangModal('kn',this)" data-lang="kn">ಕನ್ನಡ</button>
+      <button onclick="pickLangModal('gu',this)" data-lang="gu">ગુજરાતી</button>
+      <button onclick="pickLangModal('ml',this)" data-lang="ml">മലയാളം</button>
+    </div>
+    <div class="modal-btns">
+      <button class="mb-cancel" onclick="closeLangModal()" style="width:100%">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Saved!</div>
+
+<!-- ═══ SHARE CARD (offscreen) ═══ -->
+<div id="share-card">
+  <div class="sc-logo">EmiGuru</div>
+  <div class="sc-tag">Smart Loan Planner</div>
+  <div class="sc-bar"></div>
+  <div class="sc-label" id="sc-label">Monthly EMI</div>
+  <div class="sc-main" id="sc-main">₹43,391</div>
+  <div class="sc-grid" id="sc-grid"></div>
+  <div class="sc-foot">EmiGuru · Smart Loan Planner</div>
+</div>
+
+<!-- ═══ SHARE OVERLAY ═══ -->
+<div id="share-overlay" onclick="if(event.target===this)this.classList.remove('active')">
+  <div id="share-preview"><img id="share-img" src="" alt="Preview"/></div>
+  <div class="share-btns">
+    <button class="sb-copy" onclick="copyShareImage()">📋 Copy Image</button>
+    <button class="sb-close" onclick="document.getElementById('share-overlay').classList.remove('active')">Close</button>
+  </div>
+</div>
+
+<!-- ═══ OFFLINE BANNER ═══ -->
+<div id="offline-banner">
+  <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0119 12.55M5 12.55a10.94 10.94 0 015.17-2.39M10.71 5.05A16 16 0 0122.56 9M1.42 9a15.91 15.91 0 014.7-2.88M8.53 16.11a6 6 0 016.95 0M12 20h.01"/></svg>
+  You're offline — calculators still work ✓
+</div>
+
+<script>
+/* ═══ HELPERS ═══ */
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const fmtS=n=>{if(n>=1e7)return'₹'+(n/1e7).toFixed(2)+'Cr';if(n>=1e5)return'₹'+(n/1e5).toFixed(1)+'L';return fmt(n)};
+const emi=(P,ar,m)=>{const r=ar/100/12;return r===0?P/m:P*r*Math.pow(1+r,m)/(Math.pow(1+r,m)-1)};
+
+/* ═══ NAVIGATION WITH HISTORY API ═══ */
+const screens=['home','emi','afford','prepay','compare','rentbuy','sip','amort','saved','simple','convert'];
+let currentScreen='home';
+
+function go(id, pushState=true){
+  // Exit animation on current screen
+  const cur=document.getElementById('s-'+currentScreen);
+  if(cur && currentScreen!==id){
+    cur.classList.add('exit');
+    setTimeout(()=>{cur.classList.remove('active','exit')},250);
+  } else if(cur) {
+    cur.classList.remove('active');
+  }
+
+  // Activate new screen
+  setTimeout(()=>{
+    screens.forEach(s=>{
+      const el=document.getElementById('s-'+s);
+      if(el && s!==id) el.classList.remove('active');
+    });
+    const next=document.getElementById('s-'+id);
+    if(next){next.classList.add('active')}
+    window.scrollTo({top:0});
+  }, currentScreen!==id ? 200 : 0);
+
+  // Push history state (so Android back button works)
+  if(pushState && id!==currentScreen){
+    try{history.pushState({screen:id},null,'#'+id)}catch(e){}
+  }
+
+  currentScreen=id;
+
+  // Trigger calculations
+  if(id==='amort')setTimeout(calcAmort,210);
+  if(id==='emi')setTimeout(calcEmi,210);
+  if(id==='afford')setTimeout(calcAfford,210);
+  if(id==='sip')setTimeout(calcSIP,210);
+  if(id==='rentbuy')setTimeout(calcRB,210);
+  if(id==='saved')setTimeout(renderSavedList,210);
+  if(id==='convert')setTimeout(initConverter,210);
+}
+
+// Handle Android back button / swipe back
+window.addEventListener('popstate',function(e){
+  if(e.state && e.state.screen){
+    go(e.state.screen, false);
+  } else {
+    go('home', false);
+  }
+});
+
+// Set initial history state
+try{history.replaceState({screen:'home'},null,'#home')}catch(e){}
+
+/* ═══ ONBOARDING ═══ */
+const USER_KEY='emiguru_user';
+const LANG_KEY='emiguru_lang';
+
+function getUser(){
+  try{return JSON.parse(localStorage.getItem(USER_KEY))}catch(e){return null}
+}
+
+// Onboarding step 1: pick language
+function pickLang(lang,el){
+  document.querySelectorAll('.ob-lang').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  setLang(lang);
+  localStorage.setItem(LANG_KEY,lang);
+}
+
+function obNextStep(){
+  document.getElementById('ob-step-1').style.display='none';
+  document.getElementById('ob-step-2').style.display='flex';
+  setTimeout(()=>document.getElementById('ob-name').focus(),200);
+}
+
+function finishOnboarding(skip){
+  const nameInput=document.getElementById('ob-name');
+  const name=skip?'':(nameInput.value.trim());
+  const user={name:name,joined:new Date().toISOString()};
+  localStorage.setItem(USER_KEY,JSON.stringify(user));
+  const ob=document.getElementById('onboarding');
+  ob.style.transition='opacity 0.4s ease, transform 0.4s ease';
+  ob.style.opacity='0';
+  ob.style.transform='scale(1.02)';
+  setTimeout(()=>ob.classList.add('hidden'),400);
+  applyGreeting(name);
+}
+
+function applyGreeting(name){
+  const el=document.getElementById('greeting');
+  const txt=document.getElementById('greet-text');
+  if(!name){el.style.display='none';return}
+  const h=new Date().getHours();
+  let g='Hello';
+  if(h<12)g='Good morning';
+  else if(h<17)g='Good afternoon';
+  else g='Good evening';
+  txt.textContent=g+', '+name+'!';
+  el.style.display='flex';
+}
+
+// Check onboarding on load
+(function(){
+  const user=getUser();
+  const savedLang=localStorage.getItem(LANG_KEY);
+  if(savedLang)setLang(savedLang);
+  const ob=document.getElementById('onboarding');
+  if(user){
+    ob.classList.add('hidden');
+    applyGreeting(user.name);
+  } else {
+    ob.classList.remove('hidden');
+  }
+})();
+
+document.getElementById('ob-name').addEventListener('input',function(){
+  document.getElementById('ob-start').disabled=this.value.trim().length===0;
+});
+document.getElementById('ob-name').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&this.value.trim())finishOnboarding();
+});
+
+// Language modal (header button)
+function openLangModal(){
+  const cur=localStorage.getItem(LANG_KEY)||'en';
+  document.querySelectorAll('#lang-modal button[data-lang]').forEach(b=>{
+    b.classList.toggle('on',b.dataset.lang===cur);
+  });
+  document.getElementById('lang-modal').classList.add('active');
+}
+function closeLangModal(){document.getElementById('lang-modal').classList.remove('active')}
+function pickLangModal(lang,el){
+  document.querySelectorAll('#lang-modal button[data-lang]').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  setLang(lang);
+  localStorage.setItem(LANG_KEY,lang);
+  setTimeout(closeLangModal,250);
+}
+
+/* ═══ PDF REPORT GENERATION ═══ */
+// PDF-safe formatters (jsPDF Helvetica has no ₹ glyph)
+function pFmt(n){return 'Rs.'+Math.round(n).toLocaleString('en-IN');}
+function pFmtS(n){if(n>=1e7)return 'Rs.'+(n/1e7).toFixed(2)+' Cr';if(n>=1e5)return 'Rs.'+(n/1e5).toFixed(1)+' L';return pFmt(n);}
+
+function generateEmiPDF(){
+  if(!window.jspdf){
+    showToast('Loading PDF engine... try again');
+    var s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js';
+    s.onload=function(){showToast('Ready! Tap Generate PDF again')};
+    document.head.appendChild(s);return;
+  }
+  try{
+  var doc=new window.jspdf.jsPDF('portrait','mm','a4');
+  var a=+document.getElementById('emi-amt').value;
+  var rt=+document.getElementById('emi-rate').value;
+  var tn=+document.getElementById('emi-tenure').value;
+  var mo=tn*12;var em=emi(a,rt,mo);var tot=em*mo;var ti=tot-a;
+  var ip=Math.round(ti/tot*100);var pp=100-ip;
+  var ds=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  var y=20;
+
+  // Header
+  doc.setFontSize(22);doc.setFont('helvetica','bold');
+  doc.setTextColor(255,184,0);doc.text('EmiGuru',20,y);
+  doc.setFontSize(10);doc.setTextColor(120,120,120);doc.text('Smart Loan Planner',70,y);
+  doc.setFontSize(9);doc.text(ds,190,y,{align:'right'});
+  y+=4;doc.setDrawColor(255,184,0);doc.setLineWidth(0.8);doc.line(20,y,190,y);y+=10;
+
+  doc.setFontSize(16);doc.setFont('helvetica','bold');doc.setTextColor(40,40,40);
+  doc.text('EMI Calculation Report',20,y);y+=12;
+
+  // Loan details
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(255,184,0);
+  doc.text('LOAN DETAILS',20,y);y+=8;
+  var det=[['Loan Amount',pFmt(a)],['Interest Rate',rt+'% per annum'],['Loan Tenure',tn+' Years ('+mo+' months)']];
+  doc.setFontSize(10);
+  for(var i=0;i<det.length;i++){
+    if(i%2===0){doc.setFillColor(245,245,245);doc.rect(20,y-4,170,8,'F');}
+    doc.setFont('helvetica','normal');doc.setTextColor(80,80,80);doc.text(det[i][0],25,y);
+    doc.setFont('helvetica','bold');doc.setTextColor(40,40,40);doc.text(det[i][1],190,y,{align:'right'});y+=8;
+  }y+=6;
+
+  // EMI Box
+  doc.setFillColor(255,184,0);doc.rect(20,y,170,20,'F');
+  doc.setFontSize(11);doc.setFont('helvetica','normal');doc.setTextColor(255,255,255);
+  doc.text('Your Monthly EMI',25,y+8);
+  doc.setFontSize(20);doc.setFont('helvetica','bold');doc.text(pFmt(em),185,y+14,{align:'right'});y+=28;
+
+  // Breakdown
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(255,184,0);
+  doc.text('PAYMENT BREAKDOWN',20,y);y+=8;
+  doc.setFillColor(40,40,40);doc.rect(20,y-4,170,8,'F');
+  doc.setFontSize(9);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
+  doc.text('Component',25,y);doc.text('Amount',130,y);doc.text('Share',175,y);y+=8;
+  var rows=[['Total Principal',pFmt(a),pp+'%'],['Total Interest',pFmt(ti),ip+'%'],['Total Payment',pFmt(tot),'100%'],['Monthly EMI',pFmt(em),'-']];
+  for(var i=0;i<rows.length;i++){
+    if(i%2===0){doc.setFillColor(250,250,250);doc.rect(20,y-4,170,8,'F');}
+    doc.setFont('helvetica','normal');doc.setTextColor(60,60,60);doc.text(rows[i][0],25,y);
+    doc.setFont('helvetica','bold');if(i===2){doc.setTextColor(255,184,0);}else{doc.setTextColor(40,40,40);}
+    doc.text(rows[i][1],130,y);doc.setTextColor(120,120,120);doc.setFont('helvetica','normal');
+    doc.text(rows[i][2],175,y);y+=8;
+  }y+=6;
+
+  // Split bar
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(255,184,0);
+  doc.text('PRINCIPAL vs INTEREST',20,y);y+=8;
+  var pW=170*pp/100;
+  doc.setFillColor(255,184,0);doc.rect(20,y,pW,8,'F');
+  doc.setFillColor(255,107,44);doc.rect(20+pW,y,170-pW,8,'F');y+=12;
+  doc.setFillColor(255,184,0);doc.rect(20,y,4,4,'F');
+  doc.setFontSize(9);doc.setTextColor(60,60,60);doc.setFont('helvetica','normal');
+  doc.text('Principal: '+pp+'% ('+pFmtS(a)+')',28,y+3);y+=7;
+  doc.setFillColor(255,107,44);doc.rect(20,y,4,4,'F');
+  doc.text('Interest: '+ip+'% ('+pFmtS(ti)+')',28,y+3);y+=10;
+
+  // Insights
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(255,184,0);
+  doc.text('KEY INSIGHTS',20,y);y+=8;
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(60,60,60);
+  var tips=['Total interest: '+pFmtS(ti)+' over '+tn+' years ('+ip+'% of total).',
+    'A 0.5% rate cut could save approx '+pFmtS(a*0.005*tn*0.6)+'.',
+    'Prepaying '+pFmtS(a*0.05)+' early can cut tenure by 2-3 years.',
+    'Keep FOIR below 40% for easy loan approval.'];
+  for(var i=0;i<tips.length;i++){
+    doc.setTextColor(255,184,0);doc.text('*',22,y);
+    doc.setTextColor(60,60,60);doc.text(tips[i],28,y);y+=6;
+  }
+
+  // Footer
+  doc.setDrawColor(200,200,200);doc.line(20,277,190,277);
+  doc.setFontSize(8);doc.setTextColor(150,150,150);
+  doc.text('Generated by EmiGuru | Estimate only. Actual EMI may vary.',105,282,{align:'center'});
+
+  // PAGE 2: Amortization
+  doc.addPage();y=20;
+  doc.setFontSize(22);doc.setFont('helvetica','bold');doc.setTextColor(255,184,0);
+  doc.text('EmiGuru',20,y);
+  doc.setFontSize(10);doc.setTextColor(120,120,120);doc.text('Amortization Schedule',70,y);
+  y+=4;doc.setDrawColor(255,184,0);doc.setLineWidth(0.8);doc.line(20,y,190,y);y+=10;
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(40,40,40);
+  doc.text('Year-Wise Loan Repayment',20,y);y+=8;
+
+  doc.setFillColor(40,40,40);doc.rect(20,y-4,170,8,'F');
+  doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
+  doc.text('Year',25,y);doc.text('Principal',60,y);doc.text('Interest',95,y);doc.text('Balance',135,y);doc.text('Paid',170,y);y+=8;
+
+  var r2=rt/100/12;var bal2=a;
+  for(var yr=1;yr<=Math.min(tn,25);yr++){
+    var yP=0,yI=0;
+    for(var m=0;m<12;m++){var ic=bal2*r2;var pc=em-ic;bal2=Math.max(0,bal2-pc);yP+=pc;yI+=ic;}
+    if(yr%2===0){doc.setFillColor(250,250,250);doc.rect(20,y-4,170,7,'F');}
+    doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(60,60,60);
+    doc.text('Year '+yr,25,y);doc.text(pFmtS(yP),60,y);
+    doc.setTextColor(255,107,44);doc.text(pFmtS(yI),95,y);
+    doc.setTextColor(60,60,60);doc.text(pFmtS(Math.max(0,bal2)),135,y);
+    doc.setTextColor(255,184,0);doc.text(Math.round((a-Math.max(0,bal2))/a*100)+'%',170,y);
+    y+=7;if(y>275){doc.addPage();y=15;}
+  }
+  doc.setDrawColor(200,200,200);doc.line(20,277,190,277);
+  doc.setFontSize(8);doc.setTextColor(150,150,150);
+  doc.text('Generated by EmiGuru | Smart Loan Planner',105,282,{align:'center'});
+
+  doc.save('EmiGuru_EMI_'+pFmtS(a).replace(/[^0-9A-Za-z]/g,'')+'_'+rt+'pct.pdf');
+  showToast('PDF Report downloaded!');
+  }catch(err){console.error('PDF:',err);showToast('PDF failed: '+err.message);}
+}
+
+/* ═══ AFFORDABILITY PDF ═══ */
+function generateAffordPDF(){
+  if(!window.jspdf){
+    showToast('Loading PDF engine... try again');
+    var s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js';
+    s.onload=function(){showToast('Ready! Tap Generate PDF again')};
+    document.head.appendChild(s);return;
+  }
+  try{
+  var doc=new window.jspdf.jsPDF('portrait','mm','a4');
+  var sal=+document.getElementById('aff-salary').value;
+  var ext=+document.getElementById('aff-existing').value;
+  var dp=+document.getElementById('aff-dp').value;
+  var rate=+document.getElementById('aff-rate').value;
+  var months=+document.getElementById('aff-tenure').value;
+  var maxE=sal*0.50-ext;var r=rate/100/12;
+  var maxL=maxE*(Math.pow(1+r,months)-1)/(r*Math.pow(1+r,months));
+  var maxP=maxL+dp;var eU=emi(maxL,rate,months);
+  var foir=Math.round((eU+ext)/sal*100);
+  var ds=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  var y=20;
+
+  doc.setFontSize(22);doc.setFont('helvetica','bold');doc.setTextColor(255,184,0);
+  doc.text('EmiGuru',20,y);
+  doc.setFontSize(10);doc.setTextColor(120,120,120);doc.text('Smart Loan Planner',70,y);
+  doc.setFontSize(9);doc.text(ds,190,y,{align:'right'});
+  y+=4;doc.setDrawColor(255,184,0);doc.setLineWidth(0.8);doc.line(20,y,190,y);y+=10;
+
+  doc.setFontSize(16);doc.setFont('helvetica','bold');doc.setTextColor(40,40,40);
+  doc.text('Affordability Report',20,y);y+=12;
+
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(255,184,0);
+  doc.text('YOUR FINANCIAL PROFILE',20,y);y+=8;
+  var info=[['Monthly Salary',pFmt(sal)],['Existing EMIs',pFmt(ext)],['Down Payment',pFmtS(dp)],['Interest Rate',rate+'% p.a.'],['Tenure',Math.round(months/12)+' Years']];
+  doc.setFontSize(10);
+  for(var i=0;i<info.length;i++){
+    if(i%2===0){doc.setFillColor(245,245,245);doc.rect(20,y-4,170,8,'F');}
+    doc.setFont('helvetica','normal');doc.setTextColor(80,80,80);doc.text(info[i][0],25,y);
+    doc.setFont('helvetica','bold');doc.setTextColor(40,40,40);doc.text(info[i][1],190,y,{align:'right'});y+=8;
+  }y+=6;
+
+  doc.setFillColor(255,184,0);doc.rect(20,y,170,20,'F');
+  doc.setFontSize(11);doc.setFont('helvetica','normal');doc.setTextColor(255,255,255);
+  doc.text('Maximum Property You Can Afford',25,y+8);
+  doc.setFontSize(20);doc.setFont('helvetica','bold');doc.text(pFmtS(maxP),185,y+14,{align:'right'});y+=28;
+
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(255,184,0);
+  doc.text('ELIGIBILITY BREAKDOWN',20,y);y+=8;
+  var det=[['Maximum Eligible Loan',pFmtS(maxL)],['Monthly EMI Capacity',pFmt(eU)],['FOIR',foir+'%'],['Loan Health',foir<=40?'Excellent':foir<=50?'Good':foir<=60?'Moderate':'High Risk']];
+  doc.setFontSize(10);
+  for(var i=0;i<det.length;i++){
+    if(i%2===0){doc.setFillColor(245,245,245);doc.rect(20,y-4,170,8,'F');}
+    doc.setFont('helvetica','normal');doc.setTextColor(80,80,80);doc.text(det[i][0],25,y);
+    doc.setFont('helvetica','bold');
+    if(i===3&&foir<=50){doc.setTextColor(0,160,100);}else if(i===3){doc.setTextColor(255,107,44);}else{doc.setTextColor(40,40,40);}
+    doc.text(det[i][1],190,y,{align:'right'});y+=8;
+  }y+=6;
+
+  // FOIR meter
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(255,184,0);
+  doc.text('EMI BURDEN METER',20,y);y+=8;
+  doc.setFillColor(230,230,230);doc.rect(20,y,170,6,'F');
+  var mW=Math.min(foir,100)/100*170;
+  if(foir<=40){doc.setFillColor(0,180,100);}else if(foir<=60){doc.setFillColor(255,184,0);}else{doc.setFillColor(255,71,87);}
+  doc.rect(20,y,mW,6,'F');y+=10;
+  doc.setFontSize(8);doc.setTextColor(120,120,120);
+  doc.text('0%',20,y);doc.text('Safe <40%',105,y,{align:'center'});doc.text('100%',190,y,{align:'right'});y+=10;
+
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(255,184,0);
+  doc.text('RECOMMENDATIONS',20,y);y+=8;
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(60,60,60);
+  var tips=[];
+  if(foir<=40)tips.push('Excellent FOIR. Banks will approve easily.');
+  else if(foir<=50)tips.push('Good health. Most banks approve comfortably.');
+  else tips.push('FOIR is '+foir+'%. Consider more down payment or longer tenure.');
+  tips.push('Look for properties in '+pFmtS(maxP*0.85)+' to '+pFmtS(maxP)+' range.');
+  tips.push('After EMI you will have '+pFmt(sal-eU-ext)+' remaining monthly.');
+  for(var i=0;i<tips.length;i++){
+    doc.setTextColor(255,184,0);doc.text('*',22,y);
+    doc.setTextColor(60,60,60);doc.text(tips[i],28,y);y+=6;
+  }
+
+  doc.setDrawColor(200,200,200);doc.line(20,277,190,277);
+  doc.setFontSize(8);doc.setTextColor(150,150,150);
+  doc.text('Generated by EmiGuru | Estimate only. Eligibility varies by bank.',105,282,{align:'center'});
+
+  doc.save('EmiGuru_Afford_'+pFmtS(maxP).replace(/[^0-9A-Za-z]/g,'')+'.pdf');
+  showToast('Affordability Report downloaded!');
+  }catch(err){console.error('PDF:',err);showToast('PDF failed: '+err.message);}
+}
+
+/* ═══ AREA CONVERTER ═══ */
+// All conversion factors normalized to square metres (the SI unit)
+const TO_SQM={
+  sqm:1,
+  sqft:0.09290304,
+  sqyd:0.83612736,
+  gunta:101.171,      // 1 Gunta = 101.171 sqm (standard Maharashtra)
+  acre:4046.8564224,
+  hectare:10000,
+  sqin:0.00064516,
+  sqcm:0.0001,
+};
+
+const UNIT_LABELS={
+  sqm:'Square Metres',
+  sqft:'Square Feet',
+  sqyd:'Square Yards (Gaj)',
+  gunta:'Gunta (Maharashtra)',
+  acre:'Acres',
+  hectare:'Hectares',
+  sqin:'Square Inches',
+  sqcm:'Square Centimetres',
+};
+
+// Smart number formatting for area values
+function fmtArea(n,unit){
+  if(!isFinite(n)||isNaN(n))return '0';
+  var abs=Math.abs(n);
+  var decimals;
+  if(unit==='hectare'||unit==='acre'){
+    decimals=abs<0.01?6:abs<1?4:abs<100?3:2;
+  } else if(unit==='gunta'){
+    decimals=abs<0.1?4:abs<10?3:2;
+  } else if(unit==='sqm'||unit==='sqyd'){
+    decimals=abs<0.01?5:abs<1?3:abs<100?2:2;
+  } else if(unit==='sqft'){
+    decimals=abs<1?3:abs<100?2:abs<10000?1:0;
+  } else if(unit==='sqcm'){
+    decimals=abs<1?3:abs<100?1:0;
+  } else if(unit==='sqin'){
+    decimals=abs<1?3:1;
+  } else {
+    decimals=2;
+  }
+  // Indian number formatting
+  var fixed=n.toFixed(decimals);
+  var parts=fixed.split('.');
+  var int=parts[0];
+  var neg=int.startsWith('-');
+  if(neg)int=int.slice(1);
+  if(int.length>3){
+    var last3=int.slice(-3);
+    var rest=int.slice(0,-3);
+    int=rest.replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+last3;
+  }
+  return (neg?'-':'')+int+(parts[1]?'.'+parts[1]:'');
+}
+
+function convertArea(){
+  var val=parseFloat(document.getElementById('cv-from-val').value);
+  if(isNaN(val))val=0;
+  var fromU=document.getElementById('cv-from-unit').value;
+  var toU=document.getElementById('cv-to-unit').value;
+
+  // Convert via sqm
+  var sqm=val*TO_SQM[fromU];
+  var result=sqm/TO_SQM[toU];
+  document.getElementById('cv-to-val').value=fmtArea(result,toU);
+
+  // Build "all units" list
+  var list=document.getElementById('conv-all-list');
+  var units=['sqft','sqm','sqyd','gunta','acre','hectare'];
+  list.innerHTML='';
+  units.forEach(function(u){
+    if(u===fromU)return; // Skip the from unit
+    var conv=sqm/TO_SQM[u];
+    var row=document.createElement('div');
+    row.className='conv-all-row';
+    row.onclick=function(){copyValue(fmtArea(conv,u)+' '+u,this)};
+    row.innerHTML='<span class="conv-all-unit">'+UNIT_LABELS[u]+'</span><span class="conv-all-val">'+fmtArea(conv,u)+'</span>';
+    list.appendChild(row);
+  });
+}
+
+function swapUnits(){
+  var fromSel=document.getElementById('cv-from-unit');
+  var toSel=document.getElementById('cv-to-unit');
+  var fromVal=document.getElementById('cv-from-val');
+  var toVal=document.getElementById('cv-to-val');
+  // Swap units
+  var tempU=fromSel.value;
+  fromSel.value=toSel.value;
+  toSel.value=tempU;
+  // Use current "to" value as new "from" value (raw, not formatted)
+  var raw=parseFloat(toVal.value.replace(/,/g,''));
+  if(!isNaN(raw))fromVal.value=raw;
+  convertArea();
+}
+
+function copyValue(text,el){
+  try{
+    navigator.clipboard.writeText(text);
+    el.classList.add('copied');
+    setTimeout(function(){el.classList.remove('copied')},400);
+    showToast('📋 Copied: '+text);
+  }catch(e){
+    // Fallback
+    var ta=document.createElement('textarea');
+    ta.value=text;
+    ta.style.cssText='position:fixed;left:-9999px';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');showToast('📋 Copied: '+text)}catch(e2){}
+    document.body.removeChild(ta);
+  }
+}
+
+function convTab(tab){
+  document.getElementById('ct-area').classList.toggle('on',tab==='area');
+  document.getElementById('ct-room').classList.toggle('on',tab==='room');
+  document.getElementById('cp-area').classList.toggle('on',tab==='area');
+  document.getElementById('cp-room').classList.toggle('on',tab==='room');
+  if(tab==='area')convertArea();
+  if(tab==='room')calcRoom();
+}
+
+/* Room Calculator */
+var roomUnit='m';
+
+function setRoomUnit(el,u){
+  document.querySelectorAll('#cp-room .type-pill').forEach(function(p){p.classList.remove('on')});
+  el.classList.add('on');
+  roomUnit=u;
+  calcRoom();
+}
+
+function calcRoom(){
+  var l=parseFloat(document.getElementById('rm-length').value);
+  var w=parseFloat(document.getElementById('rm-width').value);
+  if(isNaN(l)||isNaN(w)||l<=0||w<=0){
+    document.getElementById('rm-area-big').textContent='—';
+    document.getElementById('rm-sqft').textContent='—';
+    document.getElementById('rm-sqyd').textContent='—';
+    return;
+  }
+
+  // Convert dimensions to metres for normalized calc
+  var lm,wm;
+  if(roomUnit==='m'){lm=l;wm=w}
+  else {lm=l*0.3048;wm=w*0.3048}
+
+  var areaSqm=lm*wm;
+  var areaSqft=areaSqm/0.09290304;
+  var areaSqyd=areaSqm/0.83612736;
+
+  // Show area in the "other" unit primarily (the conversion you need)
+  if(roomUnit==='m'){
+    document.getElementById('rm-area-big').textContent=fmtArea(areaSqft,'sqft')+' sqft';
+    document.getElementById('rm-sqft').textContent=fmtArea(areaSqm,'sqm')+' sqm';
+    document.getElementById('rm-sqyd').textContent=fmtArea(areaSqyd,'sqyd')+' sqyd';
+    document.querySelector('#rm-sqft + .r-lbl').textContent='Square Metres';
+  } else {
+    document.getElementById('rm-area-big').textContent=fmtArea(areaSqm,'sqm')+' sqm';
+    document.getElementById('rm-sqft').textContent=fmtArea(areaSqft,'sqft')+' sqft';
+    document.getElementById('rm-sqyd').textContent=fmtArea(areaSqyd,'sqyd')+' sqyd';
+    document.querySelector('#rm-sqft + .r-lbl').textContent='Square Feet';
+  }
+
+  // Update dimension labels on visual
+  document.getElementById('rm-dim-w').textContent=w+(roomUnit==='m'?'m':'ft');
+  document.getElementById('rm-dim-l').textContent=l+(roomUnit==='m'?'m':'ft');
+
+  // Scale visual room box (max 280px wide, maintain aspect ratio)
+  var box=document.getElementById('room-visual');
+  var ratio=wm/lm; // width/length aspect
+  var maxW=260,maxH=180;
+  var boxW,boxH;
+  if(ratio>=1){
+    boxW=Math.min(maxW,maxW);
+    boxH=boxW/ratio;
+    if(boxH>maxH){boxH=maxH;boxW=boxH*ratio}
+  } else {
+    boxH=maxH;
+    boxW=boxH*ratio;
+    if(boxW<60){boxW=60;boxH=60/ratio}
+  }
+  box.style.width=boxW+'px';
+  box.style.height=boxH+'px';
+
+  // Room comparison logic
+  updateRoomComparison(areaSqm,areaSqft);
+}
+
+function updateRoomComparison(sqm,sqft){
+  var pill=document.getElementById('comp-pill');
+  var text=document.getElementById('comp-text');
+  var label='';
+  var t='';
+  var icon='';
+  if(sqm<3){icon='🚪';label='Very Small';t='Roughly a small bathroom or storage space.'}
+  else if(sqm<5){icon='🚿';label='Standard Bathroom';t='Comparable to a standard Indian bathroom.'}
+  else if(sqm<8){icon='🛏️';label='Small Bedroom';t='Fits a single bed with minimal storage.'}
+  else if(sqm<12){icon='🍳';label='Kitchen / Small Bedroom';t='Typical Indian kitchen or compact second bedroom.'}
+  else if(sqm<18){icon='🛏️';label='Standard Bedroom';t='Comparable to a typical master bedroom in a 2-3 BHK.'}
+  else if(sqm<25){icon='🛋️';label='Spacious Bedroom / Living';t='Large master bedroom or modest living room.'}
+  else if(sqm<40){icon='🛋️';label='Large Living Room';t='Spacious living room or 1 RK apartment.'}
+  else if(sqm<60){icon='🏠';label='1 BHK Range';t='Comparable to a 1 BHK carpet area.'}
+  else if(sqm<90){icon='🏠';label='2 BHK Range';t='Comparable to a 2 BHK carpet area.'}
+  else if(sqm<130){icon='🏠';label='3 BHK Range';t='Comparable to a 3 BHK carpet area.'}
+  else if(sqm<200){icon='🏡';label='4 BHK / Villa';t='Large 4 BHK or compact villa carpet area.'}
+  else {icon='🏘️';label='Very Large Space';t='Premium villa, duplex, or commercial space.'}
+  pill.textContent=icon+' '+label;
+  text.textContent=t;
+}
+
+// Initialize converter on first visit
+function initConverter(){
+  convertArea();
+  calcRoom();
+}
+
+/* ═══ SIMPLE CALCULATOR ═══ */
+var calcState={current:'0',previous:null,operator:null,justCalc:false,history:''};
+
+function calcKey(k){
+  var c=document.getElementById('calc-current');
+  var h=document.getElementById('calc-history');
+  c.classList.remove('animate','calc-error');
+
+  // Haptic-like animation trigger
+  setTimeout(function(){c.classList.add('animate')},10);
+
+  if(k==='AC'){
+    calcState={current:'0',previous:null,operator:null,justCalc:false,history:''};
+  } else if(k==='DEL'){
+    if(calcState.justCalc){calcState.current='0';calcState.justCalc=false}
+    else if(calcState.current.length>1)calcState.current=calcState.current.slice(0,-1);
+    else calcState.current='0';
+  } else if(k==='±'){
+    if(calcState.current!=='0'){
+      calcState.current=calcState.current.startsWith('-')?calcState.current.slice(1):'-'+calcState.current;
+    }
+  } else if(k==='%'){
+    calcState.current=String(parseFloat(calcState.current)/100);
+  } else if(k==='.'){
+    if(calcState.justCalc){calcState.current='0.';calcState.justCalc=false}
+    else if(!calcState.current.includes('.'))calcState.current+='.';
+  } else if(/[0-9]/.test(k)){
+    if(calcState.current==='0'||calcState.justCalc){
+      calcState.current=k;calcState.justCalc=false;
+    } else if(calcState.current.length<14) calcState.current+=k;
+  } else if(['+','−','×','÷'].includes(k)){
+    if(calcState.previous!==null&&calcState.operator&&!calcState.justCalc){
+      // chained operation - compute current first
+      var result=calcCompute(calcState.previous,calcState.current,calcState.operator);
+      if(result==='ERR'){showCalcError();return}
+      calcState.current=String(result);
+    }
+    calcState.previous=calcState.current;
+    calcState.operator=k;
+    calcState.history=formatCalcNum(calcState.previous)+' '+k;
+    calcState.justCalc=true;
+  } else if(k==='='){
+    if(calcState.previous!==null&&calcState.operator){
+      var result=calcCompute(calcState.previous,calcState.current,calcState.operator);
+      if(result==='ERR'){showCalcError();return}
+      calcState.history=formatCalcNum(calcState.previous)+' '+calcState.operator+' '+formatCalcNum(calcState.current)+' =';
+      calcState.current=String(result);
+      calcState.previous=null;
+      calcState.operator=null;
+      calcState.justCalc=true;
+    }
+  }
+
+  c.textContent=formatCalcNum(calcState.current);
+  h.innerHTML=calcState.history||'&nbsp;';
+}
+
+function calcCompute(a,b,op){
+  var x=parseFloat(a),y=parseFloat(b);
+  if(isNaN(x)||isNaN(y))return 'ERR';
+  var r;
+  if(op==='+')r=x+y;
+  else if(op==='−')r=x-y;
+  else if(op==='×')r=x*y;
+  else if(op==='÷'){if(y===0)return 'ERR';r=x/y}
+  if(!isFinite(r))return 'ERR';
+  // Trim long decimals
+  return Math.round(r*1e10)/1e10;
+}
+
+function formatCalcNum(s){
+  if(s==='ERR')return 'Error';
+  var n=parseFloat(s);
+  if(isNaN(n))return s;
+  var str=String(s);
+  var neg=str.startsWith('-');
+  if(neg)str=str.slice(1);
+  var parts=str.split('.');
+  // Indian comma format for integer part
+  var int=parts[0];
+  if(int.length>3){
+    var last3=int.slice(-3);
+    var rest=int.slice(0,-3);
+    var withCommas=rest.replace(/\B(?=(\d{2})+(?!\d))/g,',');
+    int=withCommas+','+last3;
+  }
+  var formatted=int+(parts[1]!==undefined?'.'+parts[1]:'');
+  return (neg?'-':'')+formatted;
+}
+
+function showCalcError(){
+  var c=document.getElementById('calc-current');
+  c.classList.add('calc-error');
+  c.textContent='Error';
+  calcState={current:'0',previous:null,operator:null,justCalc:true,history:''};
+  document.getElementById('calc-history').innerHTML='&nbsp;';
+}
+
+// Keyboard support when on calculator screen
+document.addEventListener('keydown',function(e){
+  if(currentScreen!=='simple')return;
+  var k=e.key;
+  if(/^[0-9]$/.test(k))calcKey(k);
+  else if(k==='.')calcKey('.');
+  else if(k==='+')calcKey('+');
+  else if(k==='-')calcKey('−');
+  else if(k==='*')calcKey('×');
+  else if(k==='/'){e.preventDefault();calcKey('÷')}
+  else if(k==='Enter'||k==='='){e.preventDefault();calcKey('=')}
+  else if(k==='Backspace')calcKey('DEL');
+  else if(k==='Escape')calcKey('AC');
+  else if(k==='%')calcKey('%');
+});
+
+/* ═══ SHARE APP ═══ */
+const APP_URL='https://sandesh15dhaware-cyber.github.io/emiguru/';
+const SHARE_TEXT='EmiGuru — Free EMI Calculator with Affordability Check, Loan Comparison, Prepayment Planner & more in 9 Indian languages. Try it:';
+
+async function shareApp(){
+  // Try native Web Share API first (works on Android/iOS)
+  if(navigator.share){
+    try{
+      await navigator.share({
+        title:'EmiGuru – Smart Loan Planner',
+        text:SHARE_TEXT,
+        url:APP_URL
+      });
+      return;
+    }catch(e){
+      // User cancelled or error — fall through to copy
+      if(e.name==='AbortError')return; // user cancelled, do nothing
+    }
+  }
+  // Fallback: copy to clipboard
+  try{
+    await navigator.clipboard.writeText(SHARE_TEXT+' '+APP_URL);
+    showToast('📋 Link copied! Share it anywhere');
+  }catch(e){
+    // Final fallback for older browsers
+    const ta=document.createElement('textarea');
+    ta.value=SHARE_TEXT+' '+APP_URL;
+    ta.style.cssText='position:fixed;left:-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('📋 Link copied! Share it anywhere');
+  }
+}
+
+/* ═══ THEME ═══ */
+let dark=true;
+function toggleTheme(){
+  dark=!dark;
+  document.body.setAttribute('data-theme',dark?'dark':'light');
+  document.getElementById('themeBtn').textContent=dark?'🌙':'☀️';
+}
+
+/* ═══ LOAN TYPE ═══ */
+function setLoanType(el,rate,years){
+  document.querySelectorAll('.type-pill').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('emi-rate').value=rate;
+  document.getElementById('emi-tenure').value=years;
+  calcEmi();
+}
+
+/* ═══ EMI ═══ */
+function calcEmi(){
+  const a=+document.getElementById('emi-amt').value;
+  const r=+document.getElementById('emi-rate').value;
+  const y=+document.getElementById('emi-tenure').value;
+  if(!a||!r||!y)return;
+  const m=y*12,e=emi(a,r,m),tot=e*m,int=tot-a;
+  const ip=Math.round(int/tot*100),pp=100-ip;
+  document.getElementById('emi-monthly').textContent=fmt(e);
+  document.getElementById('emi-principal').textContent=fmtS(a);
+  document.getElementById('emi-interest').textContent=fmtS(int);
+  document.getElementById('emi-total').textContent=fmtS(tot);
+  document.getElementById('emi-ratio').textContent=ip+'%';
+  document.getElementById('emi-p-pct').textContent=pp+'%';
+  document.getElementById('emi-i-pct').textContent=ip+'%';
+  const c=2*Math.PI*36,ia=c*ip/100;
+  const seg=document.getElementById('emi-pie-seg');
+  seg.setAttribute('stroke-dasharray',ia+' '+(c-ia));
+  seg.setAttribute('stroke-dashoffset',-(c*pp/100));
+}
+calcEmi();
+
+/* ═══ AFFORDABILITY ═══ */
+function calcAfford(){
+  const sal=+document.getElementById('aff-salary').value;
+  const ext=+document.getElementById('aff-existing').value;
+  const dp=+document.getElementById('aff-dp').value;
+  const rate=+document.getElementById('aff-rate').value;
+  const months=+document.getElementById('aff-tenure').value;
+  const maxE=sal*0.50-ext;
+  if(maxE<=0){document.getElementById('aff-max-prop').textContent='⚠️ Over-leveraged';return}
+  const r=rate/100/12;
+  const maxL=maxE*(Math.pow(1+r,months)-1)/(r*Math.pow(1+r,months));
+  const maxP=maxL+dp;
+  const eU=emi(maxL,rate,months);
+  const foir=Math.round((eU+ext)/sal*100);
+  document.getElementById('aff-max-prop').textContent=fmtS(maxP);
+  document.getElementById('aff-max-loan').textContent=fmtS(maxL);
+  document.getElementById('aff-emi-pay').textContent=fmt(eU);
+  document.getElementById('aff-foir').textContent=foir+'%';
+  document.getElementById('aff-status').textContent=foir<=40?'✅ Excellent':foir<=50?'✅ Good':foir<=60?'⚠️ Moderate':'❌ High';
+  document.getElementById('aff-meter').style.width=Math.min(foir,100)+'%';
+  let a='';
+  if(foir<=40)a='Excellent! Banks will easily approve your loan.';
+  else if(foir<=50)a='Good health. Most banks approve comfortably.';
+  else if(foir<=60)a='Moderate. Some banks may add conditions. Consider longer tenure.';
+  else a='High EMI burden. Increase down payment or extend tenure.';
+  document.getElementById('aff-advice').textContent=a;
+}
+calcAfford();
+
+/* ═══ PREPAYMENT ═══ */
+function calcPP(show){
+  const P=+document.getElementById('pp-amt').value;
+  const rate=+document.getElementById('pp-rate').value;
+  const years=+document.getElementById('pp-tenure').value;
+  const afterY=+document.getElementById('pp-after').value;
+  const ppAmt=+document.getElementById('pp-payment').value;
+  const choice=document.getElementById('pp-choice').value;
+  if(!show&&document.getElementById('pp-result-box').style.display==='none')return;
+  if(show)document.getElementById('pp-result-box').style.display='block';
+  const r=rate/100/12,n=years*12,e=emi(P,rate,n);
+  const intW=e*n-P;
+  const pM=afterY*12;
+  const bal=P*Math.pow(1+r,pM)-e*(Math.pow(1+r,pM)-1)/r;
+  const newP=Math.max(0,bal-ppAmt);
+  const rem=n-pM;
+  let intWith=0,newE=e,newT=rem;
+  if(choice==='tenure'){
+    if(newP<=0)newT=0;
+    else newT=Math.ceil(Math.log(e/(e-r*newP))/Math.log(1+r));
+    intWith=(e*pM-(P-bal))+e*newT-newP-ppAmt;
+  }else{
+    newE=newP>0?emi(newP,rate,rem):0;
+    intWith=(e*pM-(P-bal))+newE*rem-newP;
+  }
+  const saved=intW-intWith;
+  document.getElementById('pp-saved').textContent=fmtS(Math.abs(saved));
+  document.getElementById('pp-before').textContent=fmtS(intW);
+  document.getElementById('pp-after-int').textContent=fmtS(intWith);
+  document.getElementById('pp-new-emi').textContent=fmt(newE);
+  document.getElementById('pp-new-ten').textContent=choice==='tenure'?newT+' mo':rem+' mo';
+  document.getElementById('pp-save-pill').textContent='💰 You save '+fmtS(Math.abs(saved));
+}
+
+/* ═══ COMPARE ═══ */
+function calcCmp(show){
+  const aP=+document.getElementById('ca-amt').value,aR=+document.getElementById('ca-rate').value,aT=+document.getElementById('ca-tenure').value*12;
+  const bP=+document.getElementById('cb-amt').value,bR=+document.getElementById('cb-rate').value,bT=+document.getElementById('cb-tenure').value*12;
+  if(!aP||!aR||!aT||!bP||!bR||!bT)return;
+  if(show)document.getElementById('cmp-result').style.display='block';
+  const aE=emi(aP,aR,aT),bE=emi(bP,bR,bT);
+  const aI=aE*aT-aP,bI=bE*bT-bP,aTo=aE*aT,bTo=bE*bT;
+  document.getElementById('cca-emi').textContent=fmt(aE);
+  document.getElementById('cca-int').textContent=fmtS(aI);
+  document.getElementById('cca-total').textContent=fmtS(aTo);
+  document.getElementById('ccb-emi').textContent=fmt(bE);
+  document.getElementById('ccb-int').textContent=fmtS(bI);
+  document.getElementById('ccb-total').textContent=fmtS(bTo);
+  const aW=aTo<=bTo;
+  document.getElementById('cca').classList.toggle('win',aW);
+  document.getElementById('ccb').classList.toggle('win',!aW);
+  document.getElementById('cca-badge').style.display=aW?'inline':'none';
+  document.getElementById('ccb-badge').style.display=!aW?'inline':'none';
+  const d=Math.abs(aTo-bTo),w=aW?'Loan A':'Loan B';
+  document.getElementById('verdict-text').innerHTML=`<strong style="color:var(--gold)">${w}</strong> saves <strong style="color:var(--green)">${fmtS(d)}</strong> in total payment. Always compare total cost, not just EMI.`;
+}
+
+/* ═══ RENT VS BUY ═══ */
+function calcRB(){
+  const rent=+document.getElementById('rb-rent').value;
+  const price=+document.getElementById('rb-price').value;
+  const dpP=+document.getElementById('rb-dp').value;
+  const rate=+document.getElementById('rb-rate').value;
+  const tenure=+document.getElementById('rb-tenure').value;
+  const appr=+document.getElementById('rb-appr').value;
+  const rInc=+document.getElementById('rb-rentinc').value;
+  const dp=price*dpP/100,loan=price-dp;
+  const e=emi(loan,rate,tenure*12),r=rate/100/12;
+  document.getElementById('rb-emi').textContent=fmt(e);
+  document.getElementById('rb-dp-val').textContent=fmtS(dp);
+  const maxY=Math.max(tenure,25);let beY=null,cumR=0,mR=rent,rows='';
+  for(let y=1;y<=maxY;y++){
+    for(let m=0;m<12;m++)cumR+=mR;mR*=(1+rInc/100);
+    const pV=price*Math.pow(1+appr/100,y);
+    const mo=y*12;let rem=0;
+    if(mo<tenure*12){rem=loan*Math.pow(1+r,mo)-e*(Math.pow(1+r,mo)-1)/r;rem=Math.max(0,rem)}
+    const eq=pV-rem,totE=e*Math.min(mo,tenure*12);
+    const nB=dp+totE-eq;
+    const dG=dp*(Math.pow(1.08,y)-1),nR=cumR-dG;
+    if(!beY&&nB<=nR)beY=y;
+    const win=nB<=nR?'<span style="color:var(--green);font-weight:600">🏠 Buy</span>':'<span style="color:var(--gold);font-weight:600">🏢 Rent</span>';
+    rows+=`<tr><td>Yr ${y}</td><td style="color:${nB<0?'var(--green)':'var(--text)'}">${fmtS(Math.abs(nB))}${nB<0?' gain':''}</td><td>${fmtS(nR)}</td><td>${win}</td></tr>`;
+  }
+  // 20yr snapshot
+  const sY=Math.min(20,maxY),pV20=price*Math.pow(1+appr/100,sY),mo20=sY*12;
+  let r20=0;if(mo20<tenure*12){r20=loan*Math.pow(1+r,mo20)-e*(Math.pow(1+r,mo20)-1)/r;r20=Math.max(0,r20)}
+  const e20=e*Math.min(mo20,tenure*12);let rn20=0,mr2=rent;
+  for(let y=1;y<=sY;y++){rn20+=mr2*12;mr2*=(1+rInc/100)}
+  const nB20=dp+e20-(pV20-r20),dG20=dp*(Math.pow(1.08,sY)-1),nR20=rn20-dG20;
+  document.getElementById('rb-buy20').textContent=fmtS(Math.abs(nB20))+(nB20<0?' gain':'');
+  document.getElementById('rb-rent20').textContent=fmtS(nR20);
+  document.getElementById('rb-tbody').innerHTML=rows;
+  if(beY){
+    document.getElementById('rb-breakeven').textContent='Year '+beY;
+    document.getElementById('rb-verdict').innerHTML=`Buying beats renting after <strong style="color:var(--gold)">Year ${beY}</strong>. EMI: <strong>${fmt(e)}</strong>/mo vs rent: <strong>${fmt(rent)}</strong>/mo. Down payment: <strong>${fmtS(dp)}</strong>.`+(e>rent?` You pay <strong>${fmtS(e-rent)}</strong> more initially, but ${appr}% appreciation makes buying worthwhile.`:` EMI is lower than rent — buying makes immediate sense.`);
+  }else{
+    document.getElementById('rb-breakeven').textContent='>'+maxY+' yrs';
+    document.getElementById('rb-verdict').innerHTML='With current assumptions, renting stays cheaper. Consider a higher down payment or stronger-appreciation areas.';
+  }
+}
+calcRB();
+
+/* ═══ SIP ═══ */
+function calcSIP(){
+  const m=+document.getElementById('sip-amt').value;
+  const rate=+document.getElementById('sip-rate').value;
+  const years=+document.getElementById('sip-years').value;
+  const n=years*12,r=rate/100/12;
+  const mat=r>0?m*((Math.pow(1+r,n)-1)/r)*(1+r):m*n;
+  const inv=m*n,ret=mat-inv;
+  const ip=Math.round(inv/mat*100),rp=100-ip;
+  document.getElementById('sip-maturity').textContent=fmtS(mat);
+  document.getElementById('sip-invested').textContent=fmtS(inv);
+  document.getElementById('sip-returns').textContent=fmtS(ret);
+  document.getElementById('sip-gain-pct').textContent=Math.round(ret/inv*100)+'%';
+  document.getElementById('sip-xirr').textContent=(mat/inv).toFixed(1)+'x';
+  document.getElementById('sip-inv-pct').textContent=ip+'%';
+  document.getElementById('sip-ret-pct').textContent=rp+'%';
+  const c=2*Math.PI*36,ra=c*rp/100;
+  const seg=document.getElementById('sip-pie-seg');
+  seg.setAttribute('stroke-dasharray',ra+' '+(c-ra));
+  seg.setAttribute('stroke-dashoffset',-(c*ip/100));
+  let rows='';
+  for(let y=1;y<=years;y++){
+    const ny=y*12,v=r>0?m*((Math.pow(1+r,ny)-1)/r)*(1+r):m*ny;
+    const i=m*ny,g=v-i;
+    rows+=`<tr><td>Yr ${y}</td><td>${fmtS(i)}</td><td style="color:var(--green);font-weight:600">${fmtS(v)}</td><td style="color:var(--gold)">${fmtS(g)}</td></tr>`;
+  }
+  document.getElementById('sip-tbody').innerHTML=rows;
+}
+calcSIP();
+
+/* ═══ AMORTIZATION ═══ */
+function calcAmort(){
+  const P=+document.getElementById('am-amt').value;
+  const rate=+document.getElementById('am-rate').value;
+  const years=+document.getElementById('am-tenure').value;
+  if(!P||!rate||!years)return;
+  const n=years*12,e=emi(P,rate,n),tot=e*n,int=tot-P;
+  document.getElementById('am-emi').textContent=fmt(e);
+  document.getElementById('am-total-int').textContent=fmtS(int);
+  document.getElementById('am-total-pay').textContent=fmtS(tot);
+  const r=rate/100/12;let bal=P,rows='';
+  for(let i=1;i<=n;i++){
+    const ic=bal*r,pc=e-ic;bal-=pc;if(bal<0)bal=0;
+    rows+=`<tr><td>${i}</td><td>${fmt(e)}</td><td style="color:var(--green)">${fmt(pc)}</td><td style="color:var(--orange)">${fmt(ic)}</td><td>${fmt(bal)}</td></tr>`;
+  }
+  document.getElementById('amort-tbody').innerHTML=rows;
+}
+calcAmort();
+
+/* ═══ LANGUAGE ═══ */
+const LANGS={
+  en:{greet:'Smart',brand:'Loan Planner',sub:'Plan smarter. Save more. Decide with confidence.',tips:[
+    {i:'💡',t:'<strong>Pro Tip:</strong> Even a 0.5% lower rate on ₹50L saves over <strong>₹2.5 Lakhs</strong> in 20 years.'},
+    {i:'🏦',t:'<strong>Did You Know?</strong> One extra EMI per year cuts <strong>3–4 years</strong> off a 20-year home loan.'},
+    {i:'📉',t:'<strong>Rate Alert:</strong> 1–2% rate difference on ₹1Cr = <strong>₹15–20 Lakhs</strong> total interest difference.'},
+    {i:'🎯',t:'<strong>FOIR Rule:</strong> Keep total EMIs under <strong>40% of income</strong> for easy loan approval.'},
+    {i:'⚡',t:'<strong>Smart Move:</strong> Prepay in the <strong>first 5 years</strong> — that\'s when interest is highest.'},
+    {i:'🛡️',t:'<strong>Credit Score:</strong> 750+ score gets you <strong>0.25–0.5%</strong> better rate.'},
+  ]},
+  hi:{greet:'स्मार्ट',brand:'लोन प्लानर',sub:'समझदारी से योजना बनाएं। अधिक बचाएं। आत्मविश्वास से निर्णय लें।',tips:[
+    {i:'💡',t:'<strong>प्रो टिप:</strong> ₹50L पर 0.5% कम दर 20 साल में <strong>₹2.5 लाख</strong> बचा सकती है!'},
+    {i:'🏦',t:'<strong>क्या आप जानते हैं?</strong> साल में एक अतिरिक्त EMI से होम लोन <strong>3-4 साल</strong> कम!'},
+    {i:'🎯',t:'<strong>FOIR नियम:</strong> कुल EMI आय के <strong>40%</strong> से कम रखें।'},
+    {i:'⚡',t:'<strong>स्मार्ट कदम:</strong> पहले 5 साल में प्रीपेमेंट करें — सबसे ज्यादा बचत!'},
+  ]},
+  mr:{greet:'स्मार्ट',brand:'कर्ज प्लॅनर',sub:'हुशारीने नियोजन करा. अधिक बचत करा. आत्मविश्वासाने निर्णय घ्या.',tips:[
+    {i:'💡',t:'<strong>प्रो टिप:</strong> ₹50L कर्जावर 0.5% कमी व्याज 20 वर्षांत <strong>₹2.5 लाख</strong> वाचवतो!'},
+    {i:'🏦',t:'<strong>माहीत आहे का?</strong> वर्षातून एक अतिरिक्त EMI = <strong>3-4 वर्षे</strong> कमी कर्ज!'},
+    {i:'🎯',t:'<strong>FOIR नियम:</strong> EMI उत्पन्नाच्या <strong>40%</strong> पेक्षा कमी ठेवा.'},
+    {i:'⚡',t:'<strong>स्मार्ट पाऊल:</strong> पहिल्या 5 वर्षांत प्रीपेमेंट = सर्वाधिक बचत.'},
+  ]},
+  bn:{greet:'স্মার্ট',brand:'লোন প্ল্যানার',sub:'স্মার্টভাবে পরিকল্পনা করুন। বেশি সঞ্চয় করুন।',tips:[
+    {i:'💡',t:'<strong>প্রো টিপ:</strong> ₹৫০L-এ ০.৫% কম সুদ = ২০ বছরে <strong>₹২.৫ লাখ</strong> সাশ্রয়!'},
+    {i:'🎯',t:'<strong>FOIR নিয়ম:</strong> EMI আয়ের <strong>৪০%</strong>-এর নিচে রাখুন।'},
+  ]},
+  ta:{greet:'ஸ்மார்ட்',brand:'கடன் திட்டமிடல்',sub:'திட்டமிடுங்கள். சேமியுங்கள். நம்பிக்கையுடன் முடிவெடுங்கள்.',tips:[
+    {i:'💡',t:'<strong>குறிப்பு:</strong> ₹50L கடனில் 0.5% குறைவு = 20 ஆண்டுகளில் <strong>₹2.5 லட்சம்</strong> சேமிப்பு!'},
+    {i:'🎯',t:'<strong>FOIR விதி:</strong> EMI வருமானத்தின் <strong>40%</strong>-க்கும் குறைவாக வைக்கவும்.'},
+  ]},
+  te:{greet:'స్మార్ట్',brand:'లోన్ ప్లానర్',sub:'తెలివిగా ప్లాన్ చేయండి. ఎక్కువ ఆదా చేయండి.',tips:[
+    {i:'💡',t:'<strong>ప్రో టిప్:</strong> ₹50L పై 0.5% తక్కువ = 20 సంవత్సరాల్లో <strong>₹2.5 లక్షలు</strong> ఆదా!'},
+    {i:'🎯',t:'<strong>FOIR:</strong> EMI ఆదాయంలో <strong>40%</strong> కంటే తక్కువగా ఉంచండి.'},
+  ]},
+  kn:{greet:'ಸ್ಮಾರ್ಟ್',brand:'ಸಾಲ ಪ್ಲಾನರ್',sub:'ಜಾಣ್ಮೆಯಿಂದ ಯೋಜಿಸಿ. ಹೆಚ್ಚು ಉಳಿಸಿ.',tips:[
+    {i:'💡',t:'<strong>ಪ್ರೊ ಟಿಪ್:</strong> ₹50L ಸಾಲದಲ್ಲಿ 0.5% ಕಡಿಮೆ = 20 ವರ್ಷಗಳಲ್ಲಿ <strong>₹2.5 ಲಕ್ಷ</strong> ಉಳಿತಾಯ!'},
+  ]},
+  gu:{greet:'સ્માર્ટ',brand:'લોન પ્લાનર',sub:'સ્માર્ટ રીતે આયોજન કરો. વધુ બચાવો.',tips:[
+    {i:'💡',t:'<strong>પ્રો ટિપ:</strong> ₹50L પર 0.5% ઓછો વ્યાજ = 20 વર્ષમાં <strong>₹2.5 લાખ</strong> બચત!'},
+  ]},
+  ml:{greet:'സ്മാർട്ട്',brand:'ലോൺ പ്ലാനർ',sub:'ബുദ്ധിപൂർവ്വം ആസൂത്രണം ചെയ്യൂ. കൂടുതൽ ലാഭിക്കൂ.',tips:[
+    {i:'💡',t:'<strong>പ്രൊ ടിപ്:</strong> ₹50L-ൽ 0.5% കുറവ് = 20 വർഷത്തിൽ <strong>₹2.5 ലക്ഷം</strong> ലാഭം!'},
+  ]},
+};
+
+let curLang='en',curTip=0;
+function setLang(l){
+  curLang=l;
+  document.querySelectorAll('.lang-pill').forEach(p=>p.classList.toggle('active',p.dataset.lang===l));
+  const L=LANGS[l]||LANGS.en;
+  document.getElementById('hero-brand').textContent=L.brand;
+  document.getElementById('hero-sub').textContent=L.sub;
+  curTip=0;renderTip();
+}
+function renderTip(){
+  const tips=(LANGS[curLang]||LANGS.en).tips;
+  const t=tips[curTip];
+  document.getElementById('tip-icon').textContent=t.i;
+  document.getElementById('tip-text').innerHTML=t.t;
+  const d=document.getElementById('tip-dots');d.innerHTML='';
+  tips.forEach((_,i)=>{const e=document.createElement('div');e.className='tip-d'+(i===curTip?' on':'');e.onclick=()=>{curTip=i;renderTip()};d.appendChild(e)});
+}
+renderTip();
+let tipInt=setInterval(()=>{const tips=(LANGS[curLang]||LANGS.en).tips;curTip=(curTip+1)%tips.length;renderTip()},10000);
+document.getElementById('tip-card').addEventListener('touchstart',()=>clearInterval(tipInt));
+document.getElementById('tip-card').addEventListener('touchend',()=>{tipInt=setInterval(()=>{const tips=(LANGS[curLang]||LANGS.en).tips;curTip=(curTip+1)%tips.length;renderTip()},10000)});
+
+/* ═══ SAVE / EDIT / DELETE SYSTEM ═══ */
+const STORE_KEY='emiguru_saved';
+let pendingSaveType='';
+let editingId=null;
+
+const TYPE_META={
+  emi:{icon:'🧮',label:'EMI Calculator'},
+  afford:{icon:'💰',label:'Affordability Check'},
+  prepay:{icon:'⚡',label:'Prepayment Planner'},
+  compare:{icon:'⚖️',label:'Loan Comparison'},
+  rentbuy:{icon:'🏠',label:'Rent vs Buy'},
+  sip:{icon:'📈',label:'SIP Calculator'},
+};
+
+function getSaved(){try{return JSON.parse(localStorage.getItem(STORE_KEY))||[]}catch(e){return[]}}
+function setSaved(arr){localStorage.setItem(STORE_KEY,JSON.stringify(arr));updateBadge()}
+
+function updateBadge(){
+  const c=getSaved().length;
+  const b=document.getElementById('saved-badge');
+  if(c>0){b.style.display='block';b.textContent=c}else{b.style.display='none'}
+  const hc=document.getElementById('home-saved-count');
+  if(hc)hc.textContent=c;
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function $(id){return document.getElementById(id)}
+
+function getInputs(type){
+  switch(type){
+    case 'emi':return{amt:+$('emi-amt').value,rate:+$('emi-rate').value,tenure:+$('emi-tenure').value};
+    case 'afford':return{salary:+$('aff-salary').value,existing:+$('aff-existing').value,dp:+$('aff-dp').value,rate:+$('aff-rate').value,tenure:$('aff-tenure').value};
+    case 'prepay':return{amt:+$('pp-amt').value,rate:+$('pp-rate').value,tenure:+$('pp-tenure').value,after:+$('pp-after').value,payment:+$('pp-payment').value,choice:$('pp-choice').value};
+    case 'compare':return{aAmt:+$('ca-amt').value,aRate:+$('ca-rate').value,aTen:+$('ca-tenure').value,bAmt:+$('cb-amt').value,bRate:+$('cb-rate').value,bTen:+$('cb-tenure').value};
+    case 'rentbuy':return{rent:+$('rb-rent').value,price:+$('rb-price').value,dp:+$('rb-dp').value,rate:+$('rb-rate').value,tenure:$('rb-tenure').value,appr:+$('rb-appr').value,rentinc:+$('rb-rentinc').value};
+    case 'sip':return{amt:+$('sip-amt').value,rate:+$('sip-rate').value,years:+$('sip-years').value};
+  }
+}
+
+function getSummary(type,inputs){
+  switch(type){
+    case 'emi':{
+      const m=inputs.tenure*12,e=emi(inputs.amt,inputs.rate,m),tot=e*m,int=tot-inputs.amt;
+      return `EMI: <strong>${fmt(e)}</strong>/mo · ${fmtS(inputs.amt)} @ ${inputs.rate}% for ${inputs.tenure}yr · Interest: ${fmtS(int)}`;
+    }
+    case 'afford':{
+      const months=+inputs.tenure,maxE=inputs.salary*0.50-inputs.existing;
+      if(maxE<=0)return'Over-leveraged';
+      const r=inputs.rate/100/12,maxL=maxE*(Math.pow(1+r,months)-1)/(r*Math.pow(1+r,months)),maxP=maxL+inputs.dp;
+      return `Max Property: <strong>${fmtS(maxP)}</strong> · Salary ${fmtS(inputs.salary)}/mo · Loan ${fmtS(maxL)}`;
+    }
+    case 'prepay':{
+      return `Loan: ${fmtS(inputs.amt)} @ ${inputs.rate}% · Prepay ${fmtS(inputs.payment)} after Yr ${inputs.after} · ${inputs.choice==='tenure'?'Reduce Tenure':'Reduce EMI'}`;
+    }
+    case 'compare':{
+      const aE=emi(inputs.aAmt,inputs.aRate,inputs.aTen*12),bE=emi(inputs.bAmt,inputs.bRate,inputs.bTen*12);
+      return `A: ${fmtS(inputs.aAmt)} @ ${inputs.aRate}% → <strong>${fmt(aE)}</strong>/mo · B: ${fmtS(inputs.bAmt)} @ ${inputs.bRate}% → <strong>${fmt(bE)}</strong>/mo`;
+    }
+    case 'rentbuy':{
+      return `Rent ${fmtS(inputs.rent)}/mo vs Buy ${fmtS(inputs.price)} · ${inputs.dp}% DP · ${inputs.rate}% rate`;
+    }
+    case 'sip':{
+      const n=inputs.years*12,r=inputs.rate/100/12;
+      const mat=r>0?inputs.amt*((Math.pow(1+r,n)-1)/r)*(1+r):inputs.amt*n;
+      return `${fmtS(inputs.amt)}/mo × ${inputs.years}yr @ ${inputs.rate}% → <strong>${fmtS(mat)}</strong>`;
+    }
+  }
+}
+
+function loadInputs(type,inputs){
+  switch(type){
+    case 'emi':
+      $('emi-amt').value=inputs.amt;$('emi-rate').value=inputs.rate;$('emi-tenure').value=inputs.tenure;
+      go('emi');break;
+    case 'afford':
+      $('aff-salary').value=inputs.salary;$('aff-existing').value=inputs.existing;
+      $('aff-dp').value=inputs.dp;$('aff-rate').value=inputs.rate;$('aff-tenure').value=inputs.tenure;
+      go('afford');break;
+    case 'prepay':
+      $('pp-amt').value=inputs.amt;$('pp-rate').value=inputs.rate;$('pp-tenure').value=inputs.tenure;
+      $('pp-after').value=inputs.after;$('pp-payment').value=inputs.payment;$('pp-choice').value=inputs.choice;
+      go('prepay');calcPP(true);break;
+    case 'compare':
+      $('ca-amt').value=inputs.aAmt;$('ca-rate').value=inputs.aRate;$('ca-tenure').value=inputs.aTen;
+      $('cb-amt').value=inputs.bAmt;$('cb-rate').value=inputs.bRate;$('cb-tenure').value=inputs.bTen;
+      go('compare');calcCmp(true);break;
+    case 'rentbuy':
+      $('rb-rent').value=inputs.rent;$('rb-price').value=inputs.price;$('rb-dp').value=inputs.dp;
+      $('rb-rate').value=inputs.rate;$('rb-tenure').value=inputs.tenure;
+      $('rb-appr').value=inputs.appr;$('rb-rentinc').value=inputs.rentinc;
+      go('rentbuy');break;
+    case 'sip':
+      $('sip-amt').value=inputs.amt;$('sip-rate').value=inputs.rate;$('sip-years').value=inputs.years;
+      go('sip');break;
+  }
+}
+
+function openSaveModal(type){
+  pendingSaveType=type;editingId=null;
+  $('modal-title').textContent='💾 Save Calculation';
+  $('modal-sub').textContent='Give this a name so you can find it later';
+  $('save-name').value='';
+  const meta=TYPE_META[type];
+  const d=new Date();
+  $('save-name').placeholder=meta.label+' — '+d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  $('save-modal').classList.add('active');
+  setTimeout(()=>$('save-name').focus(),100);
+}
+
+function openEditModal(id){
+  const saved=getSaved();
+  const item=saved.find(s=>s.id===id);
+  if(!item)return;
+  pendingSaveType=item.type;editingId=id;
+  $('modal-title').textContent='✏️ Rename Calculation';
+  $('modal-sub').textContent='Update the name for this saved calculation';
+  $('save-name').value=item.name;
+  $('save-modal').classList.add('active');
+  setTimeout(()=>{$('save-name').focus();$('save-name').select()},100);
+}
+
+function closeSaveModal(){$('save-modal').classList.remove('active');editingId=null}
+
+function confirmSave(){
+  const name=$('save-name').value.trim();
+  if(!name){$('save-name').style.borderColor='var(--red)';setTimeout(()=>$('save-name').style.borderColor='',1500);return}
+  if(editingId){
+    const saved=getSaved();
+    const idx=saved.findIndex(s=>s.id===editingId);
+    if(idx>=0){saved[idx].name=name;setSaved(saved)}
+    closeSaveModal();showToast('✅ Renamed!');renderSavedList();return;
+  }
+  const inputs=getInputs(pendingSaveType);
+  const summary=getSummary(pendingSaveType,inputs);
+  const item={
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    name:name,type:pendingSaveType,inputs:inputs,summary:summary,
+    date:new Date().toISOString()
+  };
+  const saved=getSaved();saved.unshift(item);
+  if(saved.length>50)saved.pop();
+  setSaved(saved);closeSaveModal();showToast('✅ Saved successfully!');
+}
+
+$('save-name').addEventListener('keydown',function(e){if(e.key==='Enter')confirmSave()});
+
+function deleteSaved(id){
+  if(!confirm('Delete this saved calculation?'))return;
+  const saved=getSaved().filter(s=>s.id!==id);
+  setSaved(saved);renderSavedList();showToast('🗑️ Deleted');
+}
+
+function renderSavedList(){
+  const saved=getSaved();
+  const list=$('saved-list');
+  $('saved-count-label').textContent=saved.length+' saved';
+  if(saved.length===0){
+    list.innerHTML=`<div class="empty-state"><div class="empty-icon">💾</div><div class="empty-title">No saved calculations yet</div><div class="empty-desc">Use any calculator and tap "Save This Calculation" to keep it here for quick access.</div></div>`;
+    return;
+  }
+  list.innerHTML=saved.map(s=>{
+    const m=TYPE_META[s.type]||{icon:'📄',label:'Calculation'};
+    const d=new Date(s.date);
+    const ds=d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    return `<div class="saved-card"><div class="saved-top"><div class="saved-icon">${m.icon}</div><div class="saved-info"><div class="saved-name">${escH(s.name)}</div><div class="saved-type">${m.label}</div></div></div><div class="saved-summary">${s.summary}</div><div class="saved-date">${ds}</div><div class="saved-actions"><button class="saved-btn sb-load" onclick="loadSaved('${s.id}')"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 105.56-8.74"/></svg> Load</button><button class="saved-btn sb-edit" onclick="openEditModal('${s.id}')"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Rename</button><button class="saved-btn sb-del" onclick="deleteSaved('${s.id}')"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg> Delete</button></div></div>`;
+  }).join('');
+}
+
+function loadSaved(id){
+  const saved=getSaved();const item=saved.find(s=>s.id===id);
+  if(!item)return;
+  loadInputs(item.type,item.inputs);
+  showToast('📂 Loaded: '+item.name);
+}
+
+function escH(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+updateBadge();
+
+const ob=document.getElementById('offline-banner');
+function uo(){ob.style.display=navigator.onLine?'none':'flex'}
+window.addEventListener('online',uo);window.addEventListener('offline',uo);uo();
+
+/* ═══ SERVICE WORKER ═══ */
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/emiguru/sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
